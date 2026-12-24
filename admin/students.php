@@ -66,8 +66,10 @@ if (!empty($params)) {
 <?php include 'sidebar.php'; ?>
 <div class="page-wrapper">
 <main class="container">
-    <h1>Students</h1>
-    <p class="subtitle">Manage registered students and track supervisor assignments</p>
+    <div class="page-header">
+        <h1>Students</h1>
+        <p class="subtitle">Manage registered students and track supervisor assignments.</p>
+    </div>
 
     <div class="table-toolbar">
         <form method="GET" action="students.php" class="search-form">

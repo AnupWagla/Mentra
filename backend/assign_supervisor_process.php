@@ -2,6 +2,7 @@
 
 require_once "admin_check.php";
 require_once "db.php";
+require_once __DIR__ . "/notifications.php";
 /** @var mysqli $conn */
 
 
@@ -164,6 +165,33 @@ mysqli_stmt_bind_param(
 mysqli_stmt_execute($status_stmt);
 
 mysqli_stmt_close($status_stmt);
+
+
+/*
+    Notify supervisor + student about the assignment (Phase 3)
+*/
+
+$ns = mysqli_prepare($conn, "SELECT title, student_id FROM projects WHERE id = ?");
+$ss = mysqli_prepare($conn, "SELECT full_name FROM users WHERE id = ?");
+if ($ns && $ss) {
+    mysqli_stmt_bind_param($ns, "i", $project_id);
+    mysqli_stmt_execute($ns);
+    $proj = mysqli_fetch_assoc(mysqli_stmt_get_result($ns));
+    mysqli_stmt_close($ns);
+
+    mysqli_stmt_bind_param($ss, "i", $supervisor_id);
+    mysqli_stmt_execute($ss);
+    $sup = mysqli_fetch_assoc(mysqli_stmt_get_result($ss));
+    mysqli_stmt_close($ss);
+
+    if ($proj) {
+        notify_user($conn, $supervisor_id, $project_id,
+            "🎓 You have been assigned to supervise “{$proj['title']}”.", 'assignment');
+        $sup_name = $sup['full_name'] ?? 'A supervisor';
+        notify_user($conn, (int)$proj['student_id'], $project_id,
+            "🎓 {$sup_name} is now your supervisor for “{$proj['title']}”.", 'assignment');
+    }
+}
 
 
 header(

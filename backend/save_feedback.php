@@ -2,6 +2,7 @@
 
 require_once '../supervisor/supervisor_check.php';
 require_once 'db.php';
+require_once __DIR__ . '/notifications.php';
 /** @var mysqli $conn */
 
 
@@ -99,6 +100,19 @@ mysqli_stmt_bind_param(
 mysqli_stmt_execute($update_stmt);
 
 mysqli_stmt_close($update_stmt);
+
+// Notify the student about the new feedback (Phase 3)
+$ns = mysqli_prepare($conn, "SELECT title, student_id FROM projects WHERE id = ?");
+if ($ns) {
+    mysqli_stmt_bind_param($ns, "i", $project_id);
+    mysqli_stmt_execute($ns);
+    $proj = mysqli_fetch_assoc(mysqli_stmt_get_result($ns));
+    mysqli_stmt_close($ns);
+    if ($proj) {
+        notify_user($conn, (int)$proj['student_id'], $project_id,
+            "💬 New feedback on “{$proj['title']}”: {$status}", 'feedback');
+    }
+}
 
 
 header(

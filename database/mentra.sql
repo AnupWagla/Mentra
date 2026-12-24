@@ -56,7 +56,14 @@ CREATE TABLE `projects` (
   `title` varchar(255) NOT NULL,
   `description` text NOT NULL,
   `category` varchar(100) DEFAULT NULL,
+  `git_link` varchar(500) DEFAULT NULL,
   `status` enum('Submitted','Under Review','Revision Required','Approved','Rejected') DEFAULT 'Submitted',
+  `github_last_sync` datetime DEFAULT NULL,
+  `github_last_commit_at` datetime DEFAULT NULL,
+  `github_last_commit_message` varchar(255) DEFAULT NULL,
+  `github_commits_30d` int(11) NOT NULL DEFAULT 0,
+  `github_contributors` int(11) DEFAULT NULL,
+  `deadline` date DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -81,6 +88,7 @@ CREATE TABLE `project_versions` (
   `version_number` int(11) NOT NULL,
   `description` text DEFAULT NULL,
   `file_name` varchar(255) DEFAULT NULL,
+  `git_link` varchar(500) DEFAULT NULL,
   `status` varchar(50) DEFAULT 'Submitted',
   `submitted_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -127,6 +135,9 @@ CREATE TABLE `users` (
   `roll_number` varchar(50) DEFAULT NULL,
   `phone` varchar(20) DEFAULT NULL,
   `department` varchar(50) DEFAULT NULL,
+  `batch` varchar(20) DEFAULT NULL,
+  `semester` varchar(20) DEFAULT NULL,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
   `password` varchar(255) NOT NULL,
   `role` enum('student','supervisor','admin') DEFAULT 'student',
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
@@ -143,6 +154,46 @@ INSERT INTO `users` (`id`, `full_name`, `email`, `roll_number`, `phone`, `depart
 (4, 'Supervisor Two', 'supervisor2@mentra.com', NULL, NULL, 'BCA', '$2y$10$2w0.BWOGUIfRqE4QxUTPgOE62hV83PzcJbUNQ8ODZrq0QPbGdYzXG', 'supervisor', '2026-10-29 06:31:59');
 
 --
+-- Table structure for table `github_activity`
+--
+
+CREATE TABLE `github_activity` (
+  `id` int(11) NOT NULL,
+  `project_id` int(11) NOT NULL,
+  `activity_date` date NOT NULL,
+  `commit_count` int(11) NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Table structure for table `milestones`
+--
+
+CREATE TABLE `notifications` (
+  `id` int(11) NOT NULL,
+  `user_id` int(11) NOT NULL,
+  `project_id` int(11) DEFAULT NULL,
+  `type` varchar(50) NOT NULL DEFAULT 'general',
+  `message` varchar(500) NOT NULL,
+  `is_read` tinyint(1) NOT NULL DEFAULT 0,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Table structure for table `milestones`
+--
+
+CREATE TABLE `milestones` (
+  `id` int(11) NOT NULL,
+  `project_id` int(11) NOT NULL,
+  `title` varchar(255) NOT NULL,
+  `description` text DEFAULT NULL,
+  `due_date` date DEFAULT NULL,
+  `is_done` tinyint(1) NOT NULL DEFAULT 0,
+  `completed_at` datetime DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
 -- Indexes for dumped tables
 --
 
@@ -153,6 +204,31 @@ ALTER TABLE `feedback`
   ADD PRIMARY KEY (`id`),
   ADD KEY `project_id` (`project_id`),
   ADD KEY `supervisor_id` (`supervisor_id`);
+
+--
+-- Indexes for table `github_activity`
+--
+ALTER TABLE `github_activity`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uq_gh_activity_project_date` (`project_id`,`activity_date`),
+  ADD KEY `idx_gh_activity_date` (`activity_date`);
+
+--
+-- Indexes for table `notifications`
+--
+ALTER TABLE `notifications`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_notifications_user_read` (`user_id`,`is_read`),
+  ADD KEY `idx_notifications_user_date` (`user_id`,`created_at`),
+  ADD KEY `idx_notifications_project` (`project_id`);
+
+--
+-- Indexes for table `milestones`
+--
+ALTER TABLE `milestones`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_milestones_project` (`project_id`),
+  ADD KEY `idx_milestones_project_done` (`project_id`,`is_done`);
 
 --
 -- Indexes for table `projects`
@@ -195,6 +271,28 @@ ALTER TABLE `feedback`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
+-- AUTO_INCREMENT for dumped tables
+--
+
+--
+-- AUTO_INCREMENT for table `github_activity`
+--
+ALTER TABLE `github_activity`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1;
+
+--
+-- AUTO_INCREMENT for table `milestones`
+--
+ALTER TABLE `milestones`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1;
+
+--
+-- AUTO_INCREMENT for table `notifications`
+--
+ALTER TABLE `notifications`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1;
+
+--
 -- AUTO_INCREMENT for table `projects`
 --
 ALTER TABLE `projects`
@@ -234,6 +332,25 @@ ALTER TABLE `feedback`
 --
 ALTER TABLE `projects`
   ADD CONSTRAINT `projects_ibfk_1` FOREIGN KEY (`student_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `github_activity`
+--
+ALTER TABLE `github_activity`
+  ADD CONSTRAINT `github_activity_ibfk_1` FOREIGN KEY (`project_id`) REFERENCES `projects` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `milestones`
+--
+ALTER TABLE `milestones`
+  ADD CONSTRAINT `milestones_ibfk_1` FOREIGN KEY (`project_id`) REFERENCES `projects` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `notifications`
+--
+ALTER TABLE `notifications`
+  ADD CONSTRAINT `notifications_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `notifications_ibfk_2` FOREIGN KEY (`project_id`) REFERENCES `projects` (`id`) ON DELETE CASCADE;
 
 --
 -- Constraints for table `project_versions`

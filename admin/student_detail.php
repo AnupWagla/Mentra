@@ -1,6 +1,8 @@
 <?php
 require_once "../backend/admin_check.php";
 require_once "../db.php";
+require_once "../backend/github_ui.php";
+require_once "../backend/milestone_ui.php";
 /** @var mysqli $conn */
 
 if (!isset($_GET['id']) || intval($_GET['id']) <= 0) {
@@ -96,6 +98,9 @@ while ($proj = mysqli_fetch_assoc($proj_res)) {
     $projects[] = $proj;
 }
 mysqli_stmt_close($proj_stmt);
+
+$gh_range = (int)($_GET['range'] ?? 30);
+if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -110,8 +115,13 @@ mysqli_stmt_close($proj_stmt);
 <?php include 'sidebar.php'; ?>
 <div class="page-wrapper">
 <main class="container">
-    <h1>Student Details</h1>
-    <p class="subtitle">Complete student profile, projects, and feedback history</p>
+    <div class="page-header">
+        <h1>Student Details</h1>
+        <p class="subtitle">Complete student profile, projects, and feedback history.</p>
+    </div>
+
+    <?php echo mentra_github_flash(); ?>
+    <?php echo mentra_milestone_flash(); ?>
 
     <!-- Student Info Card -->
     <div class="detail-card">
@@ -193,13 +203,33 @@ mysqli_stmt_close($proj_stmt);
                 </div>
 
                 <?php if (!empty($proj['description'])): ?>
-                    <p style="color: #b8cde8; margin-bottom: 20px; font-size: 14px; line-height: 1.5;">
+                    <p style="color: #c2d5e3; margin-bottom: 20px; font-size: 14px; line-height: 1.5;">
                         <?php echo nl2br(htmlspecialchars($proj['description'])); ?>
                     </p>
                 <?php endif; ?>
 
+                <!-- GitHub activity (Level 1) -->
+                <?php echo mentra_render_github_card($conn, $proj, [
+                    'range'     => $gh_range,
+                    'range_url' => '?id=' . $student_id . '&range=',
+                    'return_to' => 'student_detail',
+                    'student_id' => $student_id,
+                    'can_sync'  => true,
+                    'auto_sync' => false,
+                ]); ?>
+
+                <!-- Milestones & progress (Phase 1) -->
+                <?php echo mentra_render_milestones_card($conn, $proj, [
+                    'range'      => $gh_range,
+                    'range_url'  => '?id=' . $student_id . '&range=',
+                    'return_to'  => 'student_detail',
+                    'student_id' => $student_id,
+                    'can_manage' => true,
+                    'can_delete' => true,
+                ]); ?>
+
                 <!-- Submissions Table -->
-                <h4 style="color: #51e2f5; font-size: 14px; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px;">
+                <h4 style="color: #5bc8f5; font-size: 14px; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px;">
                     Submissions & Versions (<?php echo count($proj['versions']); ?>)
                 </h4>
 
@@ -233,7 +263,7 @@ mysqli_stmt_close($proj_stmt);
                             <?php endforeach; ?>
                         <?php else: ?>
                             <tr>
-                                <td colspan="4" style="text-align: center; color: #7a9abf; padding: 20px;">
+                                <td colspan="4" style="text-align: center; color: #8ea6b8; padding: 20px;">
                                     No submissions recorded for this project yet.
                                 </td>
                             </tr>
@@ -243,7 +273,7 @@ mysqli_stmt_close($proj_stmt);
                 </div>
 
                 <!-- Feedback Section -->
-                <h4 style="color: #51e2f5; font-size: 14px; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px;">
+                <h4 style="color: #5bc8f5; font-size: 14px; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px;">
                     Supervisor Feedback (<?php echo count($proj['feedbacks']); ?>)
                 </h4>
 
@@ -254,7 +284,7 @@ mysqli_stmt_close($proj_stmt);
                                 <div>
                                     Supervisor: <strong style="color: #ffffff;"><?php echo htmlspecialchars($fb['supervisor_name']); ?></strong>
                                     <?php if (!empty($fb['status'])): ?>
-                                        &bull; Verdict: <span style="color: #51e2f5; font-weight: 600;"><?php echo htmlspecialchars($fb['status']); ?></span>
+                                        &bull; Verdict: <span style="color: #5bc8f5; font-weight: 600;"><?php echo htmlspecialchars($fb['status']); ?></span>
                                     <?php endif; ?>
                                 </div>
                                 <div>
@@ -265,14 +295,14 @@ mysqli_stmt_close($proj_stmt);
                         </div>
                     <?php endforeach; ?>
                 <?php else: ?>
-                    <div style="background: rgba(255, 255, 255, 0.02); padding: 14px 18px; border-radius: 8px; color: #7a9abf; font-size: 14px;">
+                    <div style="background: rgba(255, 255, 255, 0.02); padding: 14px 18px; border-radius: 8px; color: #8ea6b8; font-size: 14px;">
                         No feedback has been recorded for this project yet.
                     </div>
                 <?php endif; ?>
             </div>
         <?php endforeach; ?>
     <?php else: ?>
-        <div class="detail-card" style="text-align: center; color: #7a9abf; padding: 36px;">
+        <div class="detail-card" style="text-align: center; color: #8ea6b8; padding: 36px;">
             No projects found for this student.
         </div>
     <?php endif; ?>

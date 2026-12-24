@@ -53,8 +53,10 @@ if ($q !== '') {
 <?php include 'sidebar.php'; ?>
 <div class="page-wrapper">
 <main class="container">
-    <h1>Supervisors</h1>
-    <p class="subtitle">Manage project supervisors and their assignments</p>
+    <div class="page-header">
+        <h1>Supervisors</h1>
+        <p class="subtitle">Manage project supervisors and their assignments.</p>
+    </div>
 
     <?php if (isset($_GET['created'])): ?>
         <div class="alert-success">

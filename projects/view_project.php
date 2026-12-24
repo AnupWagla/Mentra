@@ -1,6 +1,9 @@
 <?php
 require_once __DIR__ . "/../account/auth_check.php";
 require_once __DIR__ . "/../db.php";
+require_once __DIR__ . "/../backend/github_ui.php";
+require_once __DIR__ . "/../backend/milestone_ui.php";
+require_once __DIR__ . "/../backend/notifications.php";
 /** @var mysqli $conn */
 
 if (!isset($_GET['id'])) {
@@ -54,13 +57,15 @@ if ($_SESSION['role'] === 'admin')      $back_url = "../admin/projects.php";
 
 // Status colour mapping
 $status_colors = [
-    'Submitted'         => '#51e2f5',
+    'Submitted'         => '#5bc8f5',
     'Under Review'      => '#f59e0b',
     'Revision Required' => '#f87171',
     'Approved'          => '#34d399',
     'Rejected'          => '#f87171',
 ];
-$status_color = $status_colors[$project['status']] ?? '#7a9abf';
+$status_color = $status_colors[$project['status']] ?? '#8ea6b8';
+$gh_range = (int)($_GET['range'] ?? 30);
+if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -84,8 +89,8 @@ $status_color = $status_colors[$project['status']] ?? '#7a9abf';
         /* ── Header ── */
         .header {
             height: 66px;
-            background: #0f1a2e;
-            border-bottom: 1px solid rgba(81,226,245,0.12);
+            background: #101922;
+            border-bottom: 1px solid rgba(91,200,245,0.14);
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -99,21 +104,21 @@ $status_color = $status_colors[$project['status']] ?? '#7a9abf';
             display: flex;
             align-items: center;
             gap: 6px;
-            color: #7a9abf;
+            color: #8ea6b8;
             text-decoration: none;
             font-size: 13px;
             font-weight: 500;
             padding: 6px 12px;
-            border: 1px solid rgba(81,226,245,0.12);
+            border: 1px solid rgba(91,200,245,0.14);
             border-radius: 7px;
             transition: color 0.2s, border-color 0.2s, background 0.2s;
         }
-        .back-btn:hover { color: #51e2f5; border-color: rgba(81,226,245,0.35); background: rgba(81,226,245,0.06); }
+        .back-btn:hover { color: #5bc8f5; border-color: rgba(91,200,245,0.38); background: rgba(91,200,245,0.08); }
         .logo-wrap { display: flex; align-items: center; gap: 9px; }
-        .logo-dot { width: 9px; height: 9px; border-radius: 50%; background: #51e2f5; box-shadow: 0 0 8px #51e2f5; }
+        .logo-dot { width: 9px; height: 9px; border-radius: 50%; background: #5bc8f5; box-shadow: 0 0 8px #5bc8f5; }
         .logo-text { font-size: 21px; font-weight: 700; color: #e8f4fd; letter-spacing: 0.5px; }
         .header-right { display: flex; align-items: center; gap: 16px; }
-        .user-name { font-size: 13px; color: #7a9abf; }
+        .user-name { font-size: 13px; color: #8ea6b8; }
         .logout-btn {
             font-size: 13px; font-weight: 500; color: #f87171;
             text-decoration: none; padding: 6px 14px;
@@ -147,14 +152,14 @@ $status_color = $status_colors[$project['status']] ?? '#7a9abf';
         /* ── Cards ── */
         .card {
             background: #111c30;
-            border: 1px solid rgba(81,226,245,0.1);
+            border: 1px solid rgba(91,200,245,0.12);
             border-radius: 14px;
             padding: 28px 30px;
             margin-bottom: 20px;
         }
         .card-title {
             font-size: 13px; font-weight: 700; text-transform: uppercase;
-            letter-spacing: 0.8px; color: #51e2f5; margin-bottom: 16px;
+            letter-spacing: 0.8px; color: #5bc8f5; margin-bottom: 16px;
         }
 
         /* ── Info grid ── */
@@ -168,7 +173,7 @@ $status_color = $status_colors[$project['status']] ?? '#7a9abf';
         .info-item span, .info-item a {
             font-size: 14px; color: #d4e1f7;
         }
-        .info-item a { color: #51e2f5; text-decoration: none; }
+        .info-item a { color: #5bc8f5; text-decoration: none; }
         .info-item a:hover { text-decoration: underline; }
         .info-full { grid-column: 1 / -1; }
 
@@ -184,13 +189,13 @@ $status_color = $status_colors[$project['status']] ?? '#7a9abf';
         }
         .attach-pill {
             display: inline-flex; align-items: center; gap: 8px;
-            background: rgba(81,226,245,0.07);
-            border: 1px solid rgba(81,226,245,0.18);
+            background: rgba(91,200,245,0.09);
+            border: 1px solid rgba(91,200,245,0.22);
             border-radius: 8px; padding: 8px 14px;
-            font-size: 13px; font-weight: 500; color: #51e2f5;
+            font-size: 13px; font-weight: 500; color: #5bc8f5;
             text-decoration: none; transition: background 0.2s;
         }
-        .attach-pill:hover { background: rgba(81,226,245,0.14); }
+        .attach-pill:hover { background: rgba(91,200,245,0.16); }
         .attach-none { font-size: 13px; color: #3a5570; }
 
         /* ── Revision form ── */
@@ -220,8 +225,8 @@ $status_color = $status_colors[$project['status']] ?? '#7a9abf';
 
         /* ── Feedback cards ── */
         .feedback-item {
-            border-left: 3px solid #51e2f5;
-            background: rgba(81,226,245,0.04);
+            border-left: 3px solid #5bc8f5;
+            background: rgba(91,200,245,0.05);
             border-radius: 0 10px 10px 0;
             padding: 16px 18px; margin-bottom: 14px;
         }
@@ -232,24 +237,95 @@ $status_color = $status_colors[$project['status']] ?? '#7a9abf';
         .feedback-text   { font-size: 14px; color: #a0bcd8; line-height: 1.7; }
         .feedback-status {
             font-size: 11px; font-weight: 600; padding: 3px 10px;
-            border-radius: 12px; border: 1px solid rgba(81,226,245,0.3);
-            color: #51e2f5; margin-top: 8px; display: inline-block;
+            border-radius: 12px; border: 1px solid rgba(91,200,245,0.32);
+            color: #5bc8f5; margin-top: 8px; display: inline-block;
         }
         .empty-state { font-size: 14px; color: #3a5570; text-align: center; padding: 20px 0; }
 
         /* ── Version table ── */
         .vtable { width: 100%; border-collapse: collapse; font-size: 14px; }
         .vtable th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px;
-            color: #5a7fa8; padding: 10px 12px; border-bottom: 1px solid rgba(81,226,245,0.1); text-align: left; }
-        .vtable td { padding: 12px 12px; border-bottom: 1px solid rgba(81,226,245,0.06); color: #a0bcd8; vertical-align: middle; }
+            color: #5a7fa8; padding: 10px 12px; border-bottom: 1px solid rgba(91,200,245,0.12); text-align: left; }
+        .vtable td { padding: 12px 12px; border-bottom: 1px solid rgba(91,200,245,0.08); color: #a0bcd8; vertical-align: middle; }
         .vtable tr:last-child td { border-bottom: none; }
-        .vtable tr:hover td { background: rgba(81,226,245,0.03); }
+        .vtable tr:hover td { background: rgba(91,200,245,0.04); }
         .ver-badge {
             display: inline-flex; align-items: center; justify-content: center;
             width: 28px; height: 28px; border-radius: 50%;
-            background: rgba(81,226,245,0.1); color: #51e2f5;
+            background: rgba(91,200,245,0.12); color: #5bc8f5;
             font-size: 12px; font-weight: 700;
         }
+
+        /* ── GitHub heartbeat (Level 1) ── */
+        .gh-card { background: #111c30; border: 1px solid rgba(91,200,245,0.12); border-radius: 14px; padding: 28px 30px; margin-bottom: 20px; }
+        .gh-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .gh-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #5bc8f5; margin-bottom: 4px; }
+        .gh-repo { font-size: 13px; margin-bottom: 14px; }
+        .gh-repo a { color: #5bc8f5; text-decoration: none; }
+        .gh-repo a:hover { text-decoration: underline; }
+        .gh-health { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; border: 1px solid; white-space: nowrap; }
+        .gh-empty { font-size: 14px; color: #8ea6b8; margin-bottom: 14px; }
+        .gh-empty code { color: #5bc8f5; }
+        .gh-chart svg { display: block; width: 100%; }
+        .gh-chart-legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 12px; color: #5a7fa8; margin-top: 6px; }
+        .gh-flatline { background: rgba(248,113,113,0.08); border: 1px solid rgba(248,113,113,0.3); color: #fca5a5; border-radius: 10px; padding: 11px 15px; font-size: 13px; margin: 12px 0; }
+        .gh-stats { display: grid; grid-template-columns: repeat(5,1fr); gap: 12px; margin: 16px 0; }
+        .gh-stat { background: rgba(91,200,245,0.06); border: 1px solid rgba(91,200,245,0.16); border-radius: 10px; padding: 14px; text-align: center; }
+        .gh-num { display: block; font-size: 24px; font-weight: 700; color: #5bc8f5; }
+        .gh-label { display: block; font-size: 11px; color: #5a7fa8; margin-top: 3px; }
+        .gh-meta { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #8ea6b8; margin-bottom: 16px; }
+        .gh-meta strong { color: #d4e1f7; }
+        .gh-actions { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+        .gh-sync-form { display: inline-block; margin: 0; }
+        .gh-sync-btn { padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; background: #5bc8f5; color: #0b1120; border: none; transition: opacity 0.2s; }
+        .gh-sync-btn:hover { opacity: 0.85; }
+        .gh-range { display: inline-flex; gap: 6px; }
+        .gh-range a { padding: 6px 12px; border-radius: 7px; font-size: 12px; color: #8ea6b8; border: 1px solid rgba(91,200,245,0.25); text-decoration: none; }
+        .gh-range a.gh-range-active { color: #0b1120; background: #5bc8f5; font-weight: 700; }
+        .gh-alert { padding: 11px 16px; border-radius: 10px; font-size: 13px; margin-bottom: 20px; }
+        .gh-alert-ok { background: rgba(52,211,153,0.10); border: 1px solid rgba(52,211,153,0.35); color: #34d399; }
+        .gh-alert-err { background: rgba(248,113,113,0.10); border: 1px solid rgba(248,113,113,0.35); color: #f87171; }
+        .notif-bell { color: #d4e1f7; text-decoration: none; font-size: 13px; white-space: nowrap; }
+        .notif-bell:hover { color: #5bc8f5; }
+        .notif-badge { display: inline-block; min-width: 20px; padding: 1px 6px; border-radius: 20px; background: #e74c3c; color: #fff; font-size: 11px; font-weight: 700; text-align: center; margin-left: 4px; vertical-align: top; }
+        /* ── Milestones & progress (Phase 1) ── */
+        .ms-card { background: #111c30; border: 1px solid rgba(91,200,245,0.12); border-radius: 14px; padding: 28px 30px; margin-bottom: 20px; }
+        .ms-badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; border: 1px solid; white-space: nowrap; }
+        .ms-bar { height: 8px; background: rgba(91,200,245,0.12); border-radius: 6px; overflow: hidden; }
+        .ms-bar-lg { height: 12px; margin: 8px 0 14px; }
+        .ms-bar-fill { height: 100%; border-radius: 6px; transition: width 0.3s; }
+        .ms-progress-line { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-top: 14px; font-size: 15px; color: #d4e1f7; }
+        .ms-progress-sub { font-size: 12px; color: #5a7fa8; }
+        .ms-chart svg { display: block; width: 100%; }
+        .ms-deadline-form { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 16px 0 6px; font-size: 13px; color: #8ea6b8; }
+        .ms-deadline-line { font-size: 13px; color: #8ea6b8; margin: 14px 0 4px; }
+        .ms-card input[type="text"], .ms-card input[type="date"] { background: #0b1120; border: 1px solid rgba(91,200,245,0.25); border-radius: 8px; color: #d4e1f7; font-family: 'Inter', sans-serif; font-size: 13px; padding: 9px 12px; outline: none; }
+        .ms-card input[type="text"]:focus, .ms-card input[type="date"]:focus { border-color: #5bc8f5; }
+        .ms-card input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.7); }
+        .ms-btn { padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; background: #5bc8f5; color: #0b1120; border: none; transition: opacity 0.2s; }
+        .ms-btn:hover { opacity: 0.85; }
+        .ms-hint { font-size: 12px; color: #5a7fa8; }
+        .ms-list { list-style: none; margin: 14px 0 6px; }
+        .ms-item { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 11px 14px; border: 1px solid rgba(91,200,245,0.12); border-radius: 9px; margin-bottom: 8px; background: rgba(91,200,245,0.04); }
+        .ms-item-main { display: flex; flex-direction: column; gap: 2px; }
+        .ms-item-title { font-size: 14px; font-weight: 600; color: #e8f4fd; }
+        .ms-item-done .ms-item-title { color: #34d399; }
+        .ms-due { font-size: 11px; font-weight: 700; }
+        .ms-desc { font-size: 12px; color: #8ea6b8; }
+        .ms-item-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+        .ms-inline-form { display: inline-block; margin: 0; }
+        .ms-toggle-btn { padding: 7px 13px; border-radius: 7px; font-size: 12px; font-weight: 700; cursor: pointer; background: rgba(52,211,153,0.12); color: #34d399; border: 1px solid rgba(52,211,153,0.45); font-family: 'Inter', sans-serif; }
+        .ms-toggle-btn:hover { background: rgba(52,211,153,0.25); }
+        .ms-toggle-btn.is-done { background: rgba(91,200,245,0.10); color: #5bc8f5; border-color: rgba(91,200,245,0.4); }
+        .ms-delete-btn { padding: 7px 10px; border-radius: 7px; font-size: 12px; cursor: pointer; background: rgba(248,113,113,0.10); color: #f87171; border: 1px solid rgba(248,113,113,0.4); }
+        .ms-delete-btn:hover { background: rgba(248,113,113,0.22); }
+        .ms-add-form { margin-top: 18px; border-top: 1px solid rgba(91,200,245,0.14); padding-top: 16px; }
+        .ms-add-title { font-size: 12px; font-weight: 700; color: #5bc8f5; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 10px; }
+        .ms-add-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+        .ms-add-row input[type="text"] { flex: 1; min-width: 200px; }
+        .ms-add-form > input[type="text"] { width: 100%; }
+
+        @media (max-width: 700px) { .gh-stats { grid-template-columns: repeat(2,1fr); } }
 
         @media (max-width: 600px) {
             .info-grid { grid-template-columns: 1fr; }
@@ -269,12 +345,16 @@ $status_color = $status_colors[$project['status']] ?? '#7a9abf';
         </div>
     </div>
     <div class="header-right">
+        <?php echo mentra_notification_bell($conn, $_SESSION['user_id']); ?>
         <span class="user-name"><?php echo htmlspecialchars($_SESSION['name']); ?></span>
         <a href="../account/logout.php" class="logout-btn">Logout</a>
     </div>
 </header>
 
 <main class="container">
+
+    <?php echo mentra_github_flash(); ?>
+    <?php echo mentra_milestone_flash(); ?>
 
     <!-- Title + status -->
     <div class="page-title-row">
@@ -341,6 +421,22 @@ $status_color = $status_colors[$project['status']] ?? '#7a9abf';
         </div>
     </div>
 
+    <!-- GitHub activity (Level 1) -->
+    <?php echo mentra_render_github_card($conn, $project, [
+        'range'     => $gh_range,
+        'return_to' => 'project_view',
+        'can_sync'  => true,
+        'auto_sync' => true,
+    ]); ?>
+
+    <!-- Milestones & progress (Phase 1) -->
+    <?php echo mentra_render_milestones_card($conn, $project, [
+        'range'      => $gh_range,
+        'return_to'  => 'project_view',
+        'can_manage' => milestone_can_manage($conn, $project, $_SESSION['role'], $_SESSION['user_id']),
+        'can_delete' => milestone_can_delete($project, $_SESSION['role'], $_SESSION['user_id']),
+    ]); ?>
+
     <!-- Feedback -->
     <div class="card">
         <p class="card-title">Supervisor Feedback (<?php echo count($feedbacks); ?>)</p>
@@ -382,7 +478,7 @@ $status_color = $status_colors[$project['status']] ?? '#7a9abf';
             <?php foreach ($versions as $v): ?>
                 <tr>
                     <td><span class="ver-badge"><?php echo $v['version_number']; ?></span></td>
-                    <td style="color:<?php echo $status_colors[$v['status']] ?? '#7a9abf'; ?>; font-weight:600;">
+                    <td style="color:<?php echo $status_colors[$v['status']] ?? '#8ea6b8'; ?>; font-weight:600;">
                         <?php echo htmlspecialchars($v['status']); ?>
                     </td>
                     <td>
@@ -398,7 +494,7 @@ $status_color = $status_colors[$project['status']] ?? '#7a9abf';
                     <td>
                         <?php if (!empty($v['git_link'])): ?>
                             <a href="<?php echo htmlspecialchars($v['git_link']); ?>" target="_blank"
-                               rel="noopener" style="color:#51e2f5; font-size:12px;">🔗 View Repo</a>
+                               rel="noopener" style="color:#5bc8f5; font-size:12px;">🔗 View Repo</a>
                         <?php else: ?>
                             <span style="color:#3a5570; font-size:12px;">—</span>
                         <?php endif; ?>

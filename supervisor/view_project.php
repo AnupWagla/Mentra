@@ -2,6 +2,9 @@
 
 require_once "supervisor_check.php";
 require_once "../db.php";
+require_once "../backend/github_ui.php";
+require_once "../backend/milestone_ui.php";
+require_once "../backend/notifications.php";
 /** @var mysqli $conn */
 
 
@@ -100,6 +103,9 @@ mysqli_stmt_execute($feedback_stmt);
 $feedback_result =
     mysqli_stmt_get_result($feedback_stmt);
 
+$gh_range = (int)($_GET['range'] ?? 30);
+if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
+
 ?>
 
 <!DOCTYPE html>
@@ -131,6 +137,8 @@ $feedback_result =
 
     <div>
 
+        <?php echo mentra_notification_bell($conn, $_SESSION['user_id']); ?>
+
         <span>
             <?php
             echo htmlspecialchars($_SESSION['name']);
@@ -152,6 +160,8 @@ $feedback_result =
 
 <main class="container">
 
+    <?php echo mentra_github_flash(); ?>
+    <?php echo mentra_milestone_flash(); ?>
 
     <!-- Student information -->
 
@@ -277,6 +287,22 @@ $feedback_result =
 
     </section>
 
+
+    <!-- GitHub activity (Level 1) -->
+    <?php echo mentra_render_github_card($conn, $project, [
+        'range'     => $gh_range,
+        'return_to' => 'supervisor_view',
+        'can_sync'  => true,
+        'auto_sync' => true,
+    ]); ?>
+
+    <!-- Milestones & progress (Phase 1) -->
+    <?php echo mentra_render_milestones_card($conn, $project, [
+        'range'      => $gh_range,
+        'return_to'  => 'supervisor_view',
+        'can_manage' => true,
+        'can_delete' => false,
+    ]); ?>
 
     <!-- Previous feedback -->
 

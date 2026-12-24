@@ -1,6 +1,9 @@
 <?php
 require_once __DIR__ . "/supervisor_check.php";
 require_once __DIR__ . "/../db.php";
+require_once __DIR__ . "/../backend/github_ui.php";
+require_once __DIR__ . "/../backend/milestone_ui.php";
+require_once __DIR__ . "/../backend/notifications.php";
 
 $supervisor_id = $_SESSION["user_id"];
 
@@ -20,7 +23,9 @@ $revision_req    = sv_count($conn, "SELECT COUNT(*) FROM projects JOIN superviso
 $approved        = sv_count($conn, "SELECT COUNT(*) FROM projects JOIN supervisor_assignments sa ON projects.id = sa.project_id WHERE sa.supervisor_id = ? AND projects.status = 'Approved'", $supervisor_id);
 
 // My assigned projects with student info + version count
+$dlCol = milestones_tables_ready($conn) ? "p.deadline," : "NULL AS deadline,";
 $sql = "SELECT
+            {$dlCol}
             p.id, p.title, p.category, p.status, p.updated_at,
             u.full_name AS student_name, u.email AS student_email,
             u.roll_number, u.department, u.batch, u.semester,
@@ -51,6 +56,7 @@ mysqli_stmt_close($stmt);
 <header class="header">
     <a href="#" class="logo">Mentra</a>
     <div class="header-right">
+        <?php echo mentra_notification_bell($conn, $supervisor_id); ?>
         <span class="username"><?= htmlspecialchars($_SESSION['name']) ?></span>
         <a href="../account/logout.php" class="logout-link">Logout</a>
     </div>
@@ -96,6 +102,9 @@ mysqli_stmt_close($stmt);
                             <th>Department / Batch</th>
                             <th>Project</th>
                             <th>Submissions</th>
+                            <th>GitHub Heartbeat</th>
+                            <th>Progress</th>
+                            <th>Deadline</th>
                             <th>Last Update</th>
                             <th>Status</th>
                             <th>Action</th>
@@ -121,6 +130,29 @@ mysqli_stmt_close($stmt);
                                 <?php endif; ?>
                             </td>
                             <td><?= $p['versions'] ?> version<?= $p['versions'] != 1 ? 's' : '' ?></td>
+                            <td>
+                                <?php
+                                $gh_act = github_get_activity($conn, (int)$p['id'], GITHUB_SYNC_DAYS);
+                                $gh_stats = github_compute_stats($gh_act['commits'], $gh_act['submissions']);
+                                echo mentra_health_badge($gh_stats);
+                                if ($gh_stats['health'] === 'flatline') {
+                                    echo '<br><small style="color:#f87171;">⚠ flatline — check student</small>';
+                                    // One flatline notification per day (Phase 3)
+                                    notify_once_per_day($conn, $supervisor_id, (int)$p['id'], 'github_flatline',
+                                        "💓 Flatline: {$p['student_name']} has no GitHub activity for "
+                                        . (int)$gh_stats['days_since_active'] . " days on “{$p['title']}”.");
+                                }
+                                ?>
+                            </td>
+                            <td>
+                                <?php
+                                $ms_prog = milestones_progress($conn, (int)$p['id']);
+                                echo mentra_progress_bar($ms_prog['percent']);
+                                echo '<small style="color:#8ea6b8;">🎯 ' . (int)$ms_prog['percent'] . '% · '
+                                   . (int)$ms_prog['done'] . '/' . (int)$ms_prog['total'] . ' milestones</small>';
+                                ?>
+                            </td>
+                            <td><?= mentra_deadline_badge($p, $ms_prog['percent']) ?></td>
                             <td><?= date('d M Y', strtotime($p['updated_at'])) ?></td>
                             <td><span class="status-badge status-<?= strtolower(str_replace(' ', '-', $p['status'])) ?>"><?= htmlspecialchars($p['status']) ?></span></td>
                             <td><a href="view_project.php?id=<?= $p['id'] ?>" class="btn-review">Review</a></td>

@@ -59,7 +59,10 @@ $result = mysqli_query($conn, $sql);
 <div class="page-wrapper">
 <main class="container">
 
-    <h1>Project Management</h1>
+    <div class="page-header">
+        <h1>Project Management</h1>
+        <p class="subtitle">Review submitted projects and assign supervisors.</p>
+    </div>
 
 
     <div class="table-container">

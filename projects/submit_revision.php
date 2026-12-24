@@ -3,6 +3,7 @@
 
 require_once __DIR__ . "/../account/auth_check.php";
 require_once __DIR__ . "/../db.php";
+require_once __DIR__ . "/../backend/notifications.php";
 
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     header("Location: view_project.php");
@@ -22,7 +23,7 @@ if ($project_id <= 0 || $description === "") {
 }
 
 // Check that this project belongs to the logged-in student
-$sql = "SELECT id, status
+$sql = "SELECT id, status, title
         FROM projects
         WHERE id = ? AND student_id = ?";
 
@@ -93,6 +94,10 @@ try {
     mysqli_stmt_close($stmt);
 
     mysqli_commit($conn);
+
+    // Notify assigned supervisor(s) that a revision is ready (Phase 3)
+    notify_supervisors_of_project($conn, $project_id,
+        "📝 Revision submitted for “{$project["title"]}” — please review.", 'revision');
 
     header("Location: view_project.php?id=" . $project_id);
     exit();

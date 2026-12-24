@@ -7,8 +7,8 @@ body {
 
 .registersection {
     width: 600px;
-    background: rgba(81, 226, 245, 0.05);
-    border: 2px solid #51e2f5;
+    background: rgba(91,200,245,0.06);
+    border: 2px solid #5bc8f5;
     border-radius: 20px;
     padding: 30px;
     margin: 30px auto;
@@ -20,19 +20,19 @@ body {
     text-decoration: none;
     font-size: 32px;
     font-weight: bold;
-    color: #51e2f5;
+    color: #5bc8f5;
     margin-bottom: 15px;
 }
 
 .register-title {
     text-align: center;
-    color: #51e2f5;
+    color: #5bc8f5;
     margin-bottom: 20px;
 }
 
 .info-text {
     text-align: center;
-    color: #b8cde8;
+    color: #c2d5e3;
     margin-bottom: 20px;
 }
 
@@ -58,14 +58,14 @@ body {
 }
 
 .optional {
-    color: #b8cde8;
+    color: #c2d5e3;
     font-size: 0.85em;
 }
 
 .form-control {
     width: 100%;
     padding: 12px;
-    border: 1px solid #51e2f5;
+    border: 1px solid #5bc8f5;
     border-radius: 8px;
     background: rgba(255, 255, 255, 0.05);
     color: white;
@@ -73,20 +73,20 @@ body {
 
 .form-control:focus {
     outline: none;
-    box-shadow: 0 0 10px #51e2f5;
+    box-shadow: 0 0 10px #5bc8f5;
 }
 
 /* Fix dropdown options invisible on some OS themes */
 select.form-control option {
-    background: #0f1a2e;
-    color: #b8cde8;
+    background: #101922;
+    color: #c2d5e3;
 }
 
 select.form-control {
     -webkit-appearance: none;
     -moz-appearance: none;
     appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2351e2f5' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%235bc8f5' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 12px center;
     padding-right: 32px;
@@ -97,7 +97,7 @@ select.form-control {
     padding: 12px;
     border: none;
     border-radius: 8px;
-    background: #51e2f5;
+    background: #5bc8f5;
     color: black;
     font-weight: bold;
     font-size: 1rem;
@@ -106,7 +106,7 @@ select.form-control {
 }
 
 .btn-register:hover {
-    box-shadow: 0 0 15px #51e2f5;
+    box-shadow: 0 0 15px #5bc8f5;
 }
 
 .register-footer {
@@ -115,7 +115,7 @@ select.form-control {
 }
 
 .register-footer a {
-    color: #51e2f5;
+    color: #5bc8f5;
     text-decoration: none;
 }
 

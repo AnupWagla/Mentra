@@ -62,8 +62,10 @@ $projects_result = mysqli_stmt_get_result($proj_stmt);
 <?php include 'sidebar.php'; ?>
 <div class="page-wrapper">
 <main class="container">
-    <h1>Supervisor Details</h1>
-    <p class="subtitle">Overview and assigned student projects</p>
+    <div class="page-header">
+        <h1>Supervisor Details</h1>
+        <p class="subtitle">Overview and assigned student projects.</p>
+    </div>
 
     <!-- Supervisor Info Card -->
     <div class="detail-card">

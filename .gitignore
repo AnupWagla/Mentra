@@ -1,3 +1,9 @@
 
 # Local development changelog — do not push
 php/changelog.php
+
+# Secrets — never commit passwords
+config.local.php
+
+# Uploaded project files (user uploads, not source code)
+uploads/projects/

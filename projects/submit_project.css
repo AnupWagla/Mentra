@@ -18,8 +18,8 @@ body {
 /* ---- Header ---- */
 .header {
     height: 66px;
-    background: #0f1a2e;
-    border-bottom: 1px solid rgba(81,226,245,0.12);
+    background: #101922;
+    border-bottom: 1px solid rgba(91,200,245,0.14);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -39,8 +39,8 @@ body {
     width: 9px;
     height: 9px;
     border-radius: 50%;
-    background: #51e2f5;
-    box-shadow: 0 0 8px #51e2f5;
+    background: #5bc8f5;
+    box-shadow: 0 0 8px #5bc8f5;
 }
 
 .header h2 {
@@ -58,7 +58,7 @@ body {
 
 .user-name {
     font-size: 14px;
-    color: #7a9abf;
+    color: #8ea6b8;
 }
 
 .logout-btn {
@@ -85,7 +85,7 @@ body {
 /* ---- Form Card ---- */
 .form-card {
     background: #111c30;
-    border: 1px solid rgba(81,226,245,0.1);
+    border: 1px solid rgba(91,200,245,0.12);
     border-radius: 16px;
     padding: 40px 44px;
     box-shadow: 0 20px 60px rgba(0,0,0,0.4);
@@ -148,8 +148,8 @@ label {
 .optional-tag {
     font-size: 11px;
     font-weight: 500;
-    background: rgba(81,226,245,0.1);
-    color: #51e2f5;
+    background: rgba(91,200,245,0.12);
+    color: #5bc8f5;
     padding: 2px 8px;
     border-radius: 20px;
     margin-left: 6px;
@@ -159,11 +159,12 @@ label {
 
 input[type="text"],
 input[type="url"],
+input[type="date"],
 select,
 textarea {
     width: 100%;
     background: #0b1120;
-    border: 1px solid rgba(81,226,245,0.15);
+    border: 1px solid rgba(91,200,245,0.16);
     border-radius: 8px;
     color: #d4e1f7;
     font-family: 'Inter', Arial, sans-serif;
@@ -175,10 +176,16 @@ textarea {
 
 input[type="text"]:focus,
 input[type="url"]:focus,
+input[type="date"]:focus,
 select:focus,
 textarea:focus {
-    border-color: #51e2f5;
-    box-shadow: 0 0 0 3px rgba(81,226,245,0.1);
+    border-color: #5bc8f5;
+    box-shadow: 0 0 0 3px rgba(91,200,245,0.12);
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(0.7);
+    cursor: pointer;
 }
 
 input::placeholder,
@@ -205,7 +212,7 @@ textarea {
 }
 
 .select-wrapper select option {
-    background: #0f1a2e;
+    background: #101922;
     color: #d4e1f7;
 }
 
@@ -214,7 +221,7 @@ textarea {
     right: 13px;
     top: 50%;
     transform: translateY(-50%);
-    color: #51e2f5;
+    color: #5bc8f5;
     font-size: 16px;
     pointer-events: none;
 }
@@ -246,19 +253,19 @@ textarea {
 /* ---- File Drop Area ---- */
 .file-drop-area {
     position: relative;
-    border: 2px dashed rgba(81,226,245,0.2);
+    border: 2px dashed rgba(91,200,245,0.22);
     border-radius: 10px;
     padding: 28px 20px;
     text-align: center;
     cursor: pointer;
     transition: border-color 0.2s, background 0.2s;
-    background: rgba(81,226,245,0.02);
+    background: rgba(91,200,245,0.03);
 }
 
 .file-drop-area:hover,
 .file-drop-area.drag-over {
-    border-color: #51e2f5;
-    background: rgba(81,226,245,0.06);
+    border-color: #5bc8f5;
+    background: rgba(91,200,245,0.08);
 }
 
 .file-drop-area.has-file {
@@ -314,7 +321,7 @@ textarea {
     color: #5a7fa8;
     text-decoration: none;
     padding: 12px 22px;
-    border: 1px solid rgba(81,226,245,0.1);
+    border: 1px solid rgba(91,200,245,0.12);
     border-radius: 8px;
     transition: background 0.2s, color 0.2s;
 }
@@ -327,7 +334,7 @@ textarea {
     display: flex;
     align-items: center;
     gap: 10px;
-    background: linear-gradient(135deg, #51e2f5, #1ab8d0);
+    background: linear-gradient(135deg, #5bc8f5, #1ab8d0);
     color: #0b1120;
     font-family: 'Inter', Arial, sans-serif;
     font-size: 15px;

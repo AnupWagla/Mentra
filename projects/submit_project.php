@@ -91,6 +91,16 @@ $error = htmlspecialchars($_GET['error'] ?? '');
                 <p class="field-hint">Paste your GitHub, GitLab, or Bitbucket repository URL.</p>
             </div>
 
+            <!-- Deadline -->
+            <div class="field-group">
+                <label for="deadline">
+                    Project Deadline
+                    <span class="optional-tag">Optional</span>
+                </label>
+                <input type="date" id="deadline" name="deadline">
+                <p class="field-hint">Expected completion date. You (or your supervisor) can change it later from the project page.</p>
+            </div>
+
             <!-- File Upload -->
             <div class="field-group">
                 <label for="project_file">

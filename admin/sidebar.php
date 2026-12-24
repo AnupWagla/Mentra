@@ -1,6 +1,7 @@
 <?php
 // Detect active page for nav highlighting
 $current = basename($_SERVER['PHP_SELF']);
+require_once __DIR__ . '/../backend/notifications.php';
 ?>
 <aside class="sidebar">
 
@@ -34,6 +35,13 @@ $current = basename($_SERVER['PHP_SELF']);
            class="sidebar-link <?= in_array($current, ['projects.php','assign_supervisor.php']) ? 'active' : '' ?>">
             <span class="sidebar-icon">📁</span> Projects
         </a>
+
+        <?php if (isset($conn) && isset($_SESSION['user_id'])):
+            $notif_count = notifications_unread_count($conn, (int)$_SESSION['user_id']); ?>
+        <a href="../notifications.php" class="sidebar-link">
+            <span class="sidebar-icon">🔔</span> Notifications<?= $notif_count > 0 ? ' <span class="notif-badge">' . ($notif_count > 9 ? '9+' : $notif_count) . '</span>' : '' ?>
+        </a>
+        <?php endif; ?>
 
     </nav>
 

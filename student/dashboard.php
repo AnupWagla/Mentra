@@ -1,6 +1,9 @@
 <?php
 require_once __DIR__ . "/../account/auth_check.php";
 require_once __DIR__ . "/../db.php";
+require_once __DIR__ . "/../backend/github_ui.php";
+require_once __DIR__ . "/../backend/milestone_ui.php";
+require_once __DIR__ . "/../backend/notifications.php";
 
 if ($_SESSION['role'] !== 'student') {
     header("Location: ../account/login.php");
@@ -50,6 +53,7 @@ $revision_required = count(array_filter($projects, fn($p) => $p['status'] === 'R
 <header class="header">
     <a href="#" class="logo">Mentra</a>
     <div class="header-right">
+        <?php echo mentra_notification_bell($conn, $user_id); ?>
         <span class="username"><?= htmlspecialchars($_SESSION['name']) ?></span>
         <a href="../account/logout.php" class="logout-link">Logout</a>
     </div>
@@ -64,6 +68,9 @@ $revision_required = count(array_filter($projects, fn($p) => $p['status'] === 'R
         </div>
         <a href="../projects/submit_project.php" class="btn-primary">+ Submit New Project</a>
     </div>
+
+    <?php echo mentra_github_flash(); ?>
+    <?php echo mentra_milestone_flash(); ?>
 
     <!-- Stats -->
     <div class="stats">
@@ -151,6 +158,23 @@ $revision_required = count(array_filter($projects, fn($p) => $p['status'] === 'R
                         <span>📁 <?= $version_count ?> submission<?= $version_count != 1 ? 's' : '' ?></span>
                         <span>🕐 <?= date('d M Y', strtotime($project['updated_at'])) ?></span>
                     </div>
+
+                    <?php echo mentra_render_github_mini($conn, $project, [
+                        'auto_sync' => true,
+                        'can_sync'  => true,
+                        'return_to' => 'student_dashboard',
+                    ]); ?>
+
+                    <?php
+                    // Deadline warning once per day while overdue/due soon (Phase 3)
+                    $ms_prog_live = milestones_progress($conn, (int)$project['id']);
+                    $dl_status = milestone_deadline_status($project, $ms_prog_live['percent']);
+                    if (in_array($dl_status['state'], ['overdue', 'due_soon'], true)) {
+                        notify_once_per_day($conn, $user_id, (int)$project['id'], 'deadline',
+                            "⏰ {$dl_status['label']} — “{$project['title']}”");
+                    }
+                    echo mentra_render_milestone_mini($conn, $project);
+                    ?>
 
                     <?php if ($latest_feedback): ?>
                         <div class="feedback-preview">
