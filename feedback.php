@@ -2,6 +2,7 @@
 
 require_once __DIR__ . "/supervisor/supervisor_check.php";
 require_once __DIR__ . "/db.php";
+require_once __DIR__ . "/backend/notifications.php";
 /** @var mysqli $conn */
 
 
@@ -80,12 +81,13 @@ mysqli_stmt_close($stmt);
 
 
 <header class="header">
-
     <h2>Mentra</h2>
-
-    <a href="supervisor/dashboard.php">Dashboard</a>
-    <a href="account/logout.php">Logout</a>
-
+    <div class="header-right">
+        <?php echo mentra_notification_bell($conn, $_SESSION['user_id']); ?>
+        <span class="username"><?php echo htmlspecialchars($_SESSION['name']); ?></span>
+        <a href="supervisor/dashboard.php" class="nav-link">Dashboard</a>
+        <a href="account/logout.php" class="logout-link">Logout</a>
+    </div>
 </header>
 
 

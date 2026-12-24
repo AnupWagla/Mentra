@@ -78,7 +78,7 @@ $filter_active = $status_filter !== 'All' || $q !== '';
 <body>
 
 <header class="header">
-    <a href="#" class="logo">Mentra</a>
+    <a href="dashboard.php" class="logo">Mentra</a>
     <div class="header-right">
         <?php echo mentra_notification_bell($conn, $supervisor_id); ?>
         <span class="username"><?= htmlspecialchars($_SESSION['name']) ?></span>

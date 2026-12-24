@@ -134,29 +134,13 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
 
 
 <header class="header">
-
     <h2>Mentra</h2>
-
-    <div>
-
+    <div class="header-right">
         <?php echo mentra_notification_bell($conn, $_SESSION['user_id']); ?>
-
-        <span>
-            <?php
-            echo htmlspecialchars($_SESSION['name']);
-            ?>
-        </span>
-
-        <a href="dashboard.php">
-            Dashboard
-        </a>
-
-        <a href="../account/logout.php">
-            Logout
-        </a>
-
+        <span class="username"><?php echo htmlspecialchars($_SESSION['name']); ?></span>
+        <a href="dashboard.php" class="nav-link">Dashboard</a>
+        <a href="../account/logout.php" class="logout-link">Logout</a>
     </div>
-
 </header>
 
 

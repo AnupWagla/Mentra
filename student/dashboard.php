@@ -52,7 +52,7 @@ $revision_required = count(array_filter($projects, fn($p) => $p['status'] === 'R
 <body>
 
 <header class="header">
-    <a href="#" class="logo">Mentra</a>
+    <a href="dashboard.php" class="logo">Mentra</a>
     <div class="header-right">
         <?php echo mentra_notification_bell($conn, $user_id); ?>
         <span class="username"><?= htmlspecialchars($_SESSION['name']) ?></span>

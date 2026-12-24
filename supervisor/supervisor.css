@@ -22,6 +22,9 @@ body {
 .username { font-size: 14px; color: #c2d5e3; }
 .logout-link { font-size: 14px; color: #8ea6b8; text-decoration: none; transition: color 0.2s; }
 .logout-link:hover { color: #5bc8f5; }
+.nav-link { font-size: 14px; color: #8ea6b8; text-decoration: none; transition: color 0.2s; }
+.nav-link:hover { color: #5bc8f5; }
+.header h2 { font-size: 22px; font-weight: 700; color: #fff; margin: 0; }
 
 /* ── CONTAINER ───────────────────── */
 .container { width: 90%; max-width: 1200px; margin: 36px auto; }
@@ -95,6 +98,20 @@ tbody tr:hover td { background: rgba(91,200,245,0.04); }
 .card strong { color: #c2d5e3; }
 .status { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; background: rgba(91,200,245,0.14); color: #5bc8f5; }
 .description { line-height: 1.6; }
+
+.card h1 { font-size: 20px; color: #fff; margin-bottom: 10px; }
+.card label { display: block; font-size: 13px; font-weight: 600; color: #c2d5e3; margin: 16px 0 7px; }
+.card textarea, .card select, .card input[type="text"] {
+    width: 100%; background: rgba(0,0,0,0.28); border: 1px solid rgba(91,200,245,0.28);
+    border-radius: 8px; color: #d7e6f2; font-family: inherit; font-size: 14px; padding: 11px 13px; outline: none;
+}
+.card textarea:focus, .card select:focus, .card input[type="text"]:focus { border-color: #5bc8f5; }
+.card select option { background: #101922; color: #c2d5e3; }
+.card button[type="submit"] {
+    margin-top: 18px; padding: 11px 22px; width: auto; background: #5bc8f5; color: #101922;
+    border: none; border-radius: 8px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; transition: 0.2s;
+}
+.card button[type="submit"]:hover { box-shadow: 0 0 14px rgba(91,200,245,0.55); }
 
 .feedback-btn {
     display: inline-block; margin-top: 14px; padding: 11px 20px;
