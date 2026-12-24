@@ -488,7 +488,7 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
         'range'       => $gh_range,
         'return_to'   => 'project_view',
         'can_request' => $_SESSION['role'] === 'student',
-        'can_respond' => milestone_can_manage($conn, $project, $_SESSION['role'], $_SESSION['user_id']),
+        'can_respond' => meeting_can_respond($conn, $project, $_SESSION['role'], $_SESSION['user_id']),
         'user_id'     => (int)$_SESSION['user_id'],
     ]); ?>
 

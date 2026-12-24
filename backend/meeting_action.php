@@ -90,8 +90,8 @@ if ($action === 'request') {
 }
 
 if ($action === 'respond') {
-    if (!milestone_can_manage($conn, $project, $role, $user_id)) {
-        $redirect('err', 'You do not have permission to respond to meetings for this project.');
+    if (!meeting_can_respond($conn, $project, $role, $user_id)) {
+        $redirect('err', 'Only your supervisor or admin can approve or reject a meeting request.');
     }
     $meeting_id = intval($_POST['meeting_id'] ?? 0);
     $status = $_POST['status'] ?? '';

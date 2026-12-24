@@ -7,6 +7,15 @@
 // ============================================================
 require_once __DIR__ . '/milestones.php'; // milestone_can_manage()
 
+/** Only the assigned supervisor or an admin may approve/reject a meeting. */
+function meeting_can_respond($conn, array $project, $role, $user_id)
+{
+    if ($role === 'student') {
+        return false;
+    }
+    return milestone_can_manage($conn, $project, $role, $user_id);
+}
+
 function meetings_tables_ready($conn)
 {
     static $ready = null;
