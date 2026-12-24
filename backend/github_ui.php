@@ -72,8 +72,10 @@ function mentra_render_activity_chart(array $commitsByDate, array $subsByDate = 
         $gy = $y($ymax * $frac);
         $svg .= '<line x1="' . $padL . '" y1="' . round($gy, 1) . '" x2="' . ($W - $padR) . '" y2="' . round($gy, 1) . '" stroke="rgba(91,200,245,0.12)" stroke-width="1"/>';
         if (!$mini) {
+            $gval = $ymax * $frac;
+            $glabel = ($gval == floor($gval)) ? (string)(int)$gval : number_format($gval, 1);
             $svg .= '<text x="' . ($padL - 6) . '" y="' . round($gy + 4, 1) . '" fill="#5a7fa8" font-size="11" text-anchor="end">'
-                  . (int)round($ymax * $frac) . '</text>';
+                  . $glabel . '</text>';
         }
     }
     // Area fill + heartbeat line

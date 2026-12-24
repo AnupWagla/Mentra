@@ -23,6 +23,24 @@ framework, no build step.
 - **🤝 Meeting requests:** student requests, supervisor approves/rejects/completes
 - **🔔 Notifications:** bell with unread count (feedback, deadlines, flatline, …)
 
+## 📸 Screenshots
+
+### Home page
+![Mentra home page](screenshots/home.png)
+
+### Student dashboard & project page
+![Student dashboard](screenshots/student-dashboard.png)
+
+![Student project with GitHub heartbeat, milestones and deadline](screenshots/student-project.png)
+
+### Supervisor dashboard & project review
+![Supervisor dashboard with assigned student cards](screenshots/supervisor-dashboard.png)
+
+![Supervisor project review with GitHub flatline warning](screenshots/supervisor-project.png)
+
+### Admin dashboard
+![Admin dashboard with charts and needs-attention lists](screenshots/admin-dashboard.png)
+
 ## 🧰 Requirements
 
 - **XAMPP** (recommended) or LAMP — PHP 8.2+ with `curl` + `mysqli` extensions, MariaDB/MySQL
