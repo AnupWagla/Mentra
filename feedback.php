@@ -93,6 +93,8 @@ mysqli_stmt_close($stmt);
 
 <main class="container">
 
+    <a href="supervisor/view_project.php?id=<?php echo $project_id; ?>" class="back-btn">← Back to Project</a>
+
     <section class="card">
 
         <h1>

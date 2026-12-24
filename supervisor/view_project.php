@@ -151,6 +151,8 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
     <?php echo mentra_weekly_log_flash(); ?>
     <?php echo mentra_meeting_flash(); ?>
 
+    <a href="dashboard.php" class="back-btn">← Back to My Students</a>
+
     <!-- Student information -->
 
     <section class="card">

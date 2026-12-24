@@ -284,6 +284,15 @@ tbody tr:hover td { background: rgba(91,200,245,0.04); }
 .sv-mail { padding: 7px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; color: #8ea6b8; border: 1px solid rgba(91,200,245,0.3); text-decoration: none; }
 .sv-mail:hover { color: #5bc8f5; }
 
+/* ── BACK BUTTON ─────────────────── */
+.container a.back-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    color: #8ea6b8; text-decoration: none; font-size: 13px; font-weight: 600;
+    padding: 8px 14px; border: 1px solid rgba(91,200,245,0.28); border-radius: 8px;
+    margin-bottom: 16px; transition: 0.2s;
+}
+.container a.back-btn:hover { color: #5bc8f5; border-color: rgba(91,200,245,0.6); background: rgba(91,200,245,0.08); }
+
 /* ── RESPONSIVE ──────────────────── */
 @media (max-width: 700px) {
     .stats { grid-template-columns: repeat(2,1fr); }
