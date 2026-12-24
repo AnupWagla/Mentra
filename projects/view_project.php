@@ -216,6 +216,14 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
             transition: border-color 0.2s;
         }
         .revision-banner textarea:focus { border-color: #f87171; }
+        .revision-banner label { display: block; font-size: 11px; font-weight: 700; color: #fca5a5; text-transform: uppercase; letter-spacing: 0.6px; margin: 14px 0 6px; }
+        .revision-banner input[type="text"], .revision-banner input[type="url"], .revision-banner input[type="file"], .revision-banner select {
+            width: 100%; background: #0b1120; border: 1px solid rgba(248,113,113,0.25); border-radius: 8px;
+            color: #d4e1f7; font-family: 'Inter', sans-serif; font-size: 14px; padding: 11px 12px; outline: none;
+        }
+        .revision-banner input:focus, .revision-banner select:focus { border-color: #f87171; }
+        .revision-banner input[type="file"] { padding: 9px 12px; }
+        .revision-banner select option { background: #0b1120; color: #d4e1f7; }
         .btn-revision {
             margin-top: 12px; padding: 11px 24px;
             background: #f87171; color: #fff; border: none;
@@ -381,15 +389,35 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
         </span>
     </div>
 
-    <!-- Revision required? Show form first -->
-    <?php if ($project['status'] === 'Revision Required' && $_SESSION['role'] === 'student'): ?>
+    <!-- Revision required/rejected? Show edit + resubmit form first -->
+    <?php if (in_array($project['status'], ['Revision Required', 'Rejected'], true) && $_SESSION['role'] === 'student'): ?>
     <div class="revision-banner">
-        <h2>⚠ Revision Required</h2>
-        <p>Your supervisor has requested changes. Review the feedback below, update your description, and submit your revision.</p>
-        <form action="submit_revision.php" method="POST">
+        <h2><?php echo $project['status'] === 'Rejected' ? '❌ Project Rejected — Revise & Resubmit' : '⚠ Revision Required'; ?></h2>
+        <p>Your supervisor has requested changes (see feedback below). Edit anything needed — title, category, description, GitHub link, or upload a new file — then resubmit. Your supervisor will review the new version.</p>
+        <form action="submit_revision.php" method="POST" enctype="multipart/form-data">
             <input type="hidden" name="project_id" value="<?php echo $project['id']; ?>">
-            <textarea name="description" rows="7" required placeholder="Update your project description here..."><?php echo htmlspecialchars($project['description']); ?></textarea>
-            <button type="submit" class="btn-revision">Submit Revision</button>
+
+            <label for="rev-title">Project Title</label>
+            <input type="text" id="rev-title" name="title" required value="<?php echo htmlspecialchars($project['title']); ?>">
+
+            <label for="rev-category">Category</label>
+            <select id="rev-category" name="category" required>
+                <?php foreach (['Web Development', 'Mobile Application', 'Desktop Application', 'AI / Machine Learning', 'Cybersecurity', 'Database System', 'Networking', 'Other'] as $cat): ?>
+                <option value="<?php echo htmlspecialchars($cat); ?>"<?php echo ($project['category'] ?? '') === $cat ? ' selected' : ''; ?>><?php echo htmlspecialchars($cat); ?></option>
+                <?php endforeach; ?>
+            </select>
+
+            <label for="rev-description">Description</label>
+            <textarea id="rev-description" name="description" rows="6" required placeholder="Update your project description here..."><?php echo htmlspecialchars($project['description']); ?></textarea>
+
+            <label for="rev-git">Repository / Git Link (optional)</label>
+            <input type="url" id="rev-git" name="git_link" placeholder="https://github.com/your-username/your-repo" value="<?php echo htmlspecialchars($project['git_link'] ?? ''); ?>">
+
+            <label for="rev-file">New File (optional — upload a revised document)</label>
+            <input type="file" id="rev-file" name="project_file" accept=".pdf,.doc,.docx,.zip,.rar,.txt,.ppt,.pptx">
+            <p style="margin-top:6px;">PDF, DOC, DOCX, ZIP, PPT — max 10 MB. Leave empty if you are not uploading a new file.</p>
+
+            <button type="submit" class="btn-revision">Submit Revision ↻</button>
         </form>
     </div>
     <?php endif; ?>

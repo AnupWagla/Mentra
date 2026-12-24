@@ -39,7 +39,7 @@ mysqli_stmt_close($proj_stmt);
 $total_projects    = count($projects);
 $approved          = count(array_filter($projects, fn($p) => $p['status'] === 'Approved'));
 $pending_review    = count(array_filter($projects, fn($p) => in_array($p['status'], ['Submitted', 'Under Review'])));
-$revision_required = count(array_filter($projects, fn($p) => $p['status'] === 'Revision Required'));
+$revision_required = count(array_filter($projects, fn($p) => in_array($p['status'], ['Revision Required', 'Rejected'], true)));
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -189,8 +189,8 @@ $revision_required = count(array_filter($projects, fn($p) => $p['status'] === 'R
 
                     <div class="project-actions">
                         <a href="../projects/view_project.php?id=<?= $project['id'] ?>" class="btn-outline">View Details</a>
-                        <?php if ($project['status'] === 'Revision Required'): ?>
-                            <a href="../projects/submit_project.php" class="btn-primary">Submit Revision</a>
+                        <?php if (in_array($project['status'], ['Revision Required', 'Rejected'], true)): ?>
+                            <a href="../projects/view_project.php?id=<?= $project['id'] ?>" class="btn-primary">Submit Revision ↻</a>
                         <?php endif; ?>
                     </div>
                 </div>
