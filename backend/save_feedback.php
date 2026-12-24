@@ -1,7 +1,7 @@
 <?php
 
-require_once '../supervisor/supervisor_check.php';
-require_once 'db.php';
+require_once __DIR__ . '/../supervisor/supervisor_check.php';
+require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/notifications.php';
 /** @var mysqli $conn */
 

@@ -32,7 +32,7 @@ CREATE TABLE `feedback` (
   `project_id` int(11) NOT NULL,
   `supervisor_id` int(11) NOT NULL,
   `feedback` text NOT NULL,
-  `status` enum('Revision Required','Approved') DEFAULT 'Revision Required',
+  `status` enum('Submitted','Under Review','Revision Required','Approved','Rejected') DEFAULT 'Revision Required',
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 

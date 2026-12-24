@@ -668,6 +668,36 @@ button:hover,
     white-space: pre-wrap;
 }
 
+/* ── ADMIN DASHBOARD (lively) ──────────────────── */
+.adm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 22px; }
+.adm-card { background: rgba(255,255,255,0.02); border: 1px solid rgba(91,200,245,0.22); border-radius: 12px; padding: 22px; margin-bottom: 22px; }
+.adm-card h3 { color: #ffffff; font-size: 17px; margin-bottom: 16px; }
+.adm-sub { color: #5bc8f5; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }
+.adm-empty { color: #8ea6b8; font-size: 13px; }
+.adm-donut-wrap { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; }
+.adm-legend { flex: 1; min-width: 180px; }
+.adm-legend-row { display: flex; align-items: center; gap: 9px; padding: 6px 0; border-bottom: 1px solid rgba(91,200,245,0.10); font-size: 13px; }
+.adm-legend-row:last-child { border-bottom: none; }
+.adm-dot { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; }
+.adm-legend-label { flex: 1; color: #c2d5e3; }
+.adm-legend-pct { color: #8ea6b8; font-size: 12px; min-width: 38px; text-align: right; }
+.adm-bar-row { display: grid; grid-template-columns: 140px 1fr 34px; align-items: center; gap: 10px; margin: 9px 0; font-size: 13px; }
+.adm-bar-label { color: #c2d5e3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm-track { display: block; height: 12px; background: rgba(91,200,245,0.12); border-radius: 6px; overflow: hidden; }
+.adm-fill { display: block; height: 100%; background: #5bc8f5; border-radius: 6px; }
+.adm-chart { display: block; width: 100%; margin-top: 6px; }
+.adm-list { list-style: none; padding: 0; }
+.adm-list li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 2px; border-bottom: 1px solid rgba(91,200,245,0.10); font-size: 13px; }
+.adm-list li:last-child { border-bottom: none; }
+.adm-list a { color: #edf4f8; text-decoration: none; font-weight: 600; }
+.adm-list a:hover { color: #5bc8f5; }
+.adm-list li small { display: block; color: #8ea6b8; font-size: 12px; margin-top: 2px; }
+.adm-warn { color: #f87171; white-space: nowrap; font-size: 12px; }
+.adm-feed-icon { font-size: 16px; flex-shrink: 0; }
+.adm-feed-text { flex: 1; }
+.adm-feed-date { color: #8ea6b8; font-size: 12px; white-space: nowrap; }
+@media (max-width: 950px) { .adm-grid { grid-template-columns: 1fr; } }
+
 /* ── NOTIFICATIONS BELL (Phase 3) ──────────────── */
 .notif-bell { color: #c2d5e3; text-decoration: none; font-size: 14px; white-space: nowrap; }
 .notif-badge { display: inline-block; min-width: 20px; padding: 1px 6px; border-radius: 20px; background: #e74c3c; color: #fff; font-size: 11px; font-weight: 700; text-align: center; margin-left: 4px; vertical-align: top; }

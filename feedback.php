@@ -7,7 +7,7 @@ require_once __DIR__ . "/db.php";
 
 if (!isset($_GET['id'])) {
 
-    header("Location: dashboard.php");
+    header("Location: supervisor/dashboard.php");
     exit();
 
 }
@@ -71,7 +71,7 @@ mysqli_stmt_close($stmt);
     </title>
 
     <link rel="stylesheet"
-          href="supervisor.css">
+          href="supervisor/supervisor.css">
 
 </head>
 
@@ -83,7 +83,8 @@ mysqli_stmt_close($stmt);
 
     <h2>Mentra</h2>
 
-    <a href="student/dashboard.php">Dashboard</a>
+    <a href="supervisor/dashboard.php">Dashboard</a>
+    <a href="account/logout.php">Logout</a>
 
 </header>
 
