@@ -37,6 +37,8 @@ $type_icons = [
     'milestone'      => '🎯',
     'github_flatline' => '💓',
     'deadline'       => '⏰',
+    'weekly_log'     => '🗓️',
+    'meeting'        => '🤝',
 ];
 ?>
 <!DOCTYPE html>

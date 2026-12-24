@@ -3,6 +3,8 @@ require_once "../backend/admin_check.php";
 require_once "../db.php";
 require_once "../backend/github_ui.php";
 require_once "../backend/milestone_ui.php";
+require_once "../backend/weekly_log.php";
+require_once "../backend/meetings.php";
 /** @var mysqli $conn */
 
 if (!isset($_GET['id']) || intval($_GET['id']) <= 0) {
@@ -122,6 +124,8 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
 
     <?php echo mentra_github_flash(); ?>
     <?php echo mentra_milestone_flash(); ?>
+    <?php echo mentra_weekly_log_flash(); ?>
+    <?php echo mentra_meeting_flash(); ?>
 
     <!-- Student Info Card -->
     <div class="detail-card">
@@ -226,6 +230,24 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
                     'student_id' => $student_id,
                     'can_manage' => true,
                     'can_delete' => true,
+                ]); ?>
+
+                <!-- Weekly log (Phase 4, read-only for admin) -->
+                <?php echo mentra_render_weekly_log_card($conn, $proj, [
+                    'range'      => $gh_range,
+                    'return_to'  => 'student_detail',
+                    'student_id' => $student_id,
+                    'can_write'  => false,
+                ]); ?>
+
+                <!-- Meetings (Phase 4, read-only for admin) -->
+                <?php echo mentra_render_meetings_card($conn, $proj, [
+                    'range'       => $gh_range,
+                    'return_to'   => 'student_detail',
+                    'student_id'  => $student_id,
+                    'can_request' => false,
+                    'can_respond' => false,
+                    'user_id'     => (int)$_SESSION['user_id'],
                 ]); ?>
 
                 <!-- Submissions Table -->

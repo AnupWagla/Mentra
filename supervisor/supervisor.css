@@ -168,6 +168,15 @@ tbody tr:hover td { background: rgba(91,200,245,0.04); }
 .ms-add-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
 .ms-add-row input[type="text"] { flex: 1; min-width: 200px; }
 .ms-add-form > input[type="text"] { width: 100%; }
+.ms-card textarea, .ms-card select, .ms-card input[type="datetime-local"] {
+    background: rgba(0,0,0,0.28); border: 1px solid rgba(91,200,245,0.28); border-radius: 8px;
+    color: #d7e6f2; font-family: inherit; font-size: 13px; padding: 9px 12px; outline: none;
+}
+.ms-card textarea:focus, .ms-card select:focus, .ms-card input[type="datetime-local"]:focus { border-color: #5bc8f5; }
+.ms-card textarea { width: 100%; resize: vertical; margin-top: 5px; }
+.ms-card input[type="datetime-local"]::-webkit-calendar-picker-indicator { filter: invert(0.7); }
+.wl-label { display: block; font-size: 12px; font-weight: 700; color: #8ea6b8; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.4px; }
+.mt-respond-form { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 
 /* ── GITHUB HEARTBEAT (Level 1) ──── */
 .gh-card {

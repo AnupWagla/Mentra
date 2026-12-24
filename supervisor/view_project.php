@@ -5,6 +5,8 @@ require_once "../db.php";
 require_once "../backend/github_ui.php";
 require_once "../backend/milestone_ui.php";
 require_once "../backend/notifications.php";
+require_once "../backend/weekly_log.php";
+require_once "../backend/meetings.php";
 /** @var mysqli $conn */
 
 
@@ -162,6 +164,8 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
 
     <?php echo mentra_github_flash(); ?>
     <?php echo mentra_milestone_flash(); ?>
+    <?php echo mentra_weekly_log_flash(); ?>
+    <?php echo mentra_meeting_flash(); ?>
 
     <!-- Student information -->
 
@@ -302,6 +306,22 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
         'return_to'  => 'supervisor_view',
         'can_manage' => true,
         'can_delete' => false,
+    ]); ?>
+
+    <!-- Weekly log (Phase 4, read-only for supervisor) -->
+    <?php echo mentra_render_weekly_log_card($conn, $project, [
+        'range'     => $gh_range,
+        'return_to' => 'supervisor_view',
+        'can_write' => false,
+    ]); ?>
+
+    <!-- Meetings (Phase 4) -->
+    <?php echo mentra_render_meetings_card($conn, $project, [
+        'range'       => $gh_range,
+        'return_to'   => 'supervisor_view',
+        'can_request' => false,
+        'can_respond' => true,
+        'user_id'     => (int)$_SESSION['user_id'],
     ]); ?>
 
     <!-- Previous feedback -->

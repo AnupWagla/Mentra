@@ -4,6 +4,8 @@ require_once __DIR__ . "/../db.php";
 require_once __DIR__ . "/../backend/github_ui.php";
 require_once __DIR__ . "/../backend/milestone_ui.php";
 require_once __DIR__ . "/../backend/notifications.php";
+require_once __DIR__ . "/../backend/weekly_log.php";
+require_once __DIR__ . "/../backend/meetings.php";
 /** @var mysqli $conn */
 
 if (!isset($_GET['id'])) {
@@ -324,6 +326,12 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
         .ms-add-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
         .ms-add-row input[type="text"] { flex: 1; min-width: 200px; }
         .ms-add-form > input[type="text"] { width: 100%; }
+        .ms-card textarea, .ms-card select, .ms-card input[type="datetime-local"] { background: #0b1120; border: 1px solid rgba(91,200,245,0.25); border-radius: 8px; color: #d4e1f7; font-family: 'Inter', sans-serif; font-size: 13px; padding: 9px 12px; outline: none; }
+        .ms-card textarea:focus, .ms-card select:focus, .ms-card input[type="datetime-local"]:focus { border-color: #5bc8f5; }
+        .ms-card textarea { width: 100%; resize: vertical; margin-top: 5px; }
+        .ms-card input[type="datetime-local"]::-webkit-calendar-picker-indicator { filter: invert(0.7); }
+        .wl-label { display: block; font-size: 11px; font-weight: 700; color: #8ea6b8; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.4px; }
+        .mt-respond-form { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 
         @media (max-width: 700px) { .gh-stats { grid-template-columns: repeat(2,1fr); } }
 
@@ -355,6 +363,8 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
 
     <?php echo mentra_github_flash(); ?>
     <?php echo mentra_milestone_flash(); ?>
+    <?php echo mentra_weekly_log_flash(); ?>
+    <?php echo mentra_meeting_flash(); ?>
 
     <!-- Title + status -->
     <div class="page-title-row">
@@ -435,6 +445,22 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
         'return_to'  => 'project_view',
         'can_manage' => milestone_can_manage($conn, $project, $_SESSION['role'], $_SESSION['user_id']),
         'can_delete' => milestone_can_delete($project, $_SESSION['role'], $_SESSION['user_id']),
+    ]); ?>
+
+    <!-- Weekly log (Phase 4) -->
+    <?php echo mentra_render_weekly_log_card($conn, $project, [
+        'range'     => $gh_range,
+        'return_to' => 'project_view',
+        'can_write' => $_SESSION['role'] === 'student',
+    ]); ?>
+
+    <!-- Meetings (Phase 4) -->
+    <?php echo mentra_render_meetings_card($conn, $project, [
+        'range'       => $gh_range,
+        'return_to'   => 'project_view',
+        'can_request' => $_SESSION['role'] === 'student',
+        'can_respond' => milestone_can_manage($conn, $project, $_SESSION['role'], $_SESSION['user_id']),
+        'user_id'     => (int)$_SESSION['user_id'],
     ]); ?>
 
     <!-- Feedback -->

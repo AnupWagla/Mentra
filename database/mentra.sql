@@ -164,8 +164,34 @@ CREATE TABLE `github_activity` (
   `commit_count` int(11) NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+CREATE TABLE `weekly_logs` (
+  `id` int(11) NOT NULL,
+  `project_id` int(11) NOT NULL,
+  `student_id` int(11) NOT NULL,
+  `week_start` date NOT NULL,
+  `work_done` text NOT NULL,
+  `problems` text DEFAULT NULL,
+  `next_week` text DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE `meetings` (
+  `id` int(11) NOT NULL,
+  `project_id` int(11) NOT NULL,
+  `requested_by` int(11) NOT NULL,
+  `supervisor_id` int(11) DEFAULT NULL,
+  `title` varchar(255) NOT NULL,
+  `purpose` text DEFAULT NULL,
+  `proposed_at` datetime NOT NULL,
+  `status` enum('Pending','Approved','Rejected','Completed') NOT NULL DEFAULT 'Pending',
+  `response_note` varchar(500) DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 --
--- Table structure for table `milestones`
+-- Table structure for table `notifications`
 --
 
 CREATE TABLE `notifications` (
@@ -221,6 +247,22 @@ ALTER TABLE `notifications`
   ADD KEY `idx_notifications_user_read` (`user_id`,`is_read`),
   ADD KEY `idx_notifications_user_date` (`user_id`,`created_at`),
   ADD KEY `idx_notifications_project` (`project_id`);
+
+--
+-- Indexes for table `weekly_logs`
+--
+ALTER TABLE `weekly_logs`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uq_weekly_project_week` (`project_id`,`week_start`),
+  ADD KEY `idx_weekly_student` (`student_id`);
+
+--
+-- Indexes for table `meetings`
+--
+ALTER TABLE `meetings`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_meetings_project` (`project_id`),
+  ADD KEY `idx_meetings_status` (`project_id`,`status`);
 
 --
 -- Indexes for table `milestones`
@@ -286,6 +328,12 @@ ALTER TABLE `github_activity`
 ALTER TABLE `milestones`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1;
 
+ALTER TABLE `weekly_logs`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1;
+
+ALTER TABLE `meetings`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1;
+
 --
 -- AUTO_INCREMENT for table `notifications`
 --
@@ -344,6 +392,21 @@ ALTER TABLE `github_activity`
 --
 ALTER TABLE `milestones`
   ADD CONSTRAINT `milestones_ibfk_1` FOREIGN KEY (`project_id`) REFERENCES `projects` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `weekly_logs`
+--
+ALTER TABLE `weekly_logs`
+  ADD CONSTRAINT `weekly_logs_ibfk_1` FOREIGN KEY (`project_id`) REFERENCES `projects` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `weekly_logs_ibfk_2` FOREIGN KEY (`student_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `meetings`
+--
+ALTER TABLE `meetings`
+  ADD CONSTRAINT `meetings_ibfk_1` FOREIGN KEY (`project_id`) REFERENCES `projects` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `meetings_ibfk_2` FOREIGN KEY (`requested_by`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `meetings_ibfk_3` FOREIGN KEY (`supervisor_id`) REFERENCES `users` (`id`) ON DELETE SET NULL;
 
 --
 -- Constraints for table `notifications`

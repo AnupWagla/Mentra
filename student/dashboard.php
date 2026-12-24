@@ -4,6 +4,7 @@ require_once __DIR__ . "/../db.php";
 require_once __DIR__ . "/../backend/github_ui.php";
 require_once __DIR__ . "/../backend/milestone_ui.php";
 require_once __DIR__ . "/../backend/notifications.php";
+require_once __DIR__ . "/../backend/weekly_log.php";
 
 if ($_SESSION['role'] !== 'student') {
     header("Location: ../account/login.php");
@@ -157,6 +158,8 @@ $revision_required = count(array_filter($projects, fn($p) => $p['status'] === 'R
                     <div class="project-meta">
                         <span>📁 <?= $version_count ?> submission<?= $version_count != 1 ? 's' : '' ?></span>
                         <span>🕐 <?= date('d M Y', strtotime($project['updated_at'])) ?></span>
+                        <?php $wl_latest = weekly_log_latest($conn, (int)$project['id']); ?>
+                        <span>🗓️ Weekly log: <?= $wl_latest ? 'week of ' . date('d M Y', strtotime($wl_latest['week_start'])) : 'none yet' ?></span>
                     </div>
 
                     <?php echo mentra_render_github_mini($conn, $project, [
