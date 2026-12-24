@@ -138,6 +138,7 @@ function mentra_render_milestones_card($conn, array $project, array $opts = [])
     $returnTo = $opts['return_to'] ?? 'project_view';
     $canManage = $opts['can_manage'] ?? false;
     $canDelete = $opts['can_delete'] ?? false;
+    $canDeadline = $opts['can_deadline'] ?? false; // supervisor/admin only
     $studentId = (int)($opts['student_id'] ?? 0);
 
     $prog = milestones_progress($conn, (int)$project['id']);
@@ -159,8 +160,8 @@ function mentra_render_milestones_card($conn, array $project, array $opts = [])
        . mentra_progress_bar($prog['percent'], 'ms-bar-lg')
        . mentra_render_progress_chart($seriesData['series'], $seriesData['completions']);
 
-    // Deadline editor
-    if ($canManage) {
+    // Deadline editor (supervisor/admin only; students see it read-only)
+    if ($canDeadline) {
         $h .= '<form method="POST" action="../backend/milestone_action.php" class="ms-deadline-form">'
            . '<input type="hidden" name="action" value="deadline">'
            . '<input type="hidden" name="project_id" value="' . (int)$project['id'] . '">'
@@ -170,7 +171,7 @@ function mentra_render_milestones_card($conn, array $project, array $opts = [])
            . '<button type="submit" class="ms-btn">Save deadline</button>'
            . '<span class="ms-hint">Leave empty to clear.</span></form>';
     } else {
-        $h .= '<p class="ms-deadline-line">📅 Deadline: <strong>' . (!empty($project['deadline']) ? date('d M Y', strtotime($project['deadline'])) : 'not set') . '</strong></p>';
+        $h .= '<p class="ms-deadline-line">📅 Deadline: <strong>' . (!empty($project['deadline']) ? date('d M Y', strtotime($project['deadline'])) : 'not set by your supervisor yet') . '</strong> <span class="ms-hint">(set by your supervisor/admin)</span></p>';
     }
 
     // Checklist

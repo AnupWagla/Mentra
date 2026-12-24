@@ -15,6 +15,11 @@ $description = trim($_POST["description"] ?? "");
 $git_link    = trim($_POST["git_link"]    ?? "");
 $deadline    = trim($_POST["deadline"]    ?? "");
 
+// Deadline is set by supervisor/admin only — ignore any student-sent value
+if (($_SESSION['role'] ?? '') === 'student') {
+    $deadline = '';
+}
+
 if ($title === "" || $category === "" || $description === "") {
     header("Location: submit_project.php?error=" . urlencode("Please fill in all required fields."));
     exit();

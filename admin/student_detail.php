@@ -235,6 +235,7 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
                     'student_id' => $student_id,
                     'can_manage' => true,
                     'can_delete' => true,
+                    'can_deadline' => true,
                 ]); ?>
 
                 <!-- Weekly log (Phase 4, read-only for admin) -->

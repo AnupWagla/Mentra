@@ -445,6 +445,7 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
         'return_to'  => 'project_view',
         'can_manage' => milestone_can_manage($conn, $project, $_SESSION['role'], $_SESSION['user_id']),
         'can_delete' => milestone_can_delete($project, $_SESSION['role'], $_SESSION['user_id']),
+        'can_deadline' => milestone_can_set_deadline($conn, $project, $_SESSION['role'], $_SESSION['user_id']),
     ]); ?>
 
     <!-- Weekly log (Phase 4) -->

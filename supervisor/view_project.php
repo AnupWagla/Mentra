@@ -292,6 +292,7 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
         'return_to'  => 'supervisor_view',
         'can_manage' => true,
         'can_delete' => false,
+        'can_deadline' => true,
     ]); ?>
 
     <!-- Weekly log (Phase 4, read-only for supervisor) -->

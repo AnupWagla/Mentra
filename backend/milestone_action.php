@@ -151,6 +151,9 @@ if ($action === 'delete') {
 }
 
 if ($action === 'deadline') {
+    if ($role === 'student') {
+        $redirect('err', 'Only your supervisor or admin can set the deadline.', $project_id);
+    }
     $deadline = milestone_valid_date($_POST['deadline'] ?? '');
     if ($deadline === false) {
         $redirect('err', 'Invalid deadline date. Use the date picker or leave empty to clear.', $project_id);

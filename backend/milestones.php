@@ -66,6 +66,15 @@ function milestone_can_manage($conn, array $project, $role, $user_id)
     return false;
 }
 
+/** Only supervisor (assigned) or admin may set/change a project's deadline. */
+function milestone_can_set_deadline($conn, array $project, $role, $user_id)
+{
+    if ($role === 'student') {
+        return false;
+    }
+    return milestone_can_manage($conn, $project, $role, $user_id);
+}
+
 function milestone_can_delete(array $project, $role, $user_id)
 {
     if ($role === 'admin') {
