@@ -5,10 +5,10 @@ require_once __DIR__ . '/../backend/notifications.php';
 ?>
 <aside class="sidebar">
 
-    <div class="sidebar-logo">
+    <a href="dashboard.php" class="sidebar-logo">
         <span class="sidebar-logo-icon">M</span>
         Mentra
-    </div>
+    </a>
 
     <nav class="sidebar-nav">
 

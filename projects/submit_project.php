@@ -17,10 +17,10 @@ $error = htmlspecialchars($_GET['error'] ?? '');
 <body>
 
 <header class="header">
-    <div class="header-brand">
+    <a href="../student/dashboard.php" class="header-brand">
         <span class="brand-dot"></span>
         <h2>Mentra</h2>
-    </div>
+    </a>
     <div class="header-right">
         <span class="user-name"><?php echo htmlspecialchars($_SESSION['name']); ?></span>
         <a href="../account/logout.php" class="logout-btn">Logout</a>

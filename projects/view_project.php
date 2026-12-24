@@ -57,6 +57,11 @@ $back_url = "../student/dashboard.php";
 if ($_SESSION['role'] === 'supervisor') $back_url = "../supervisor/dashboard.php";
 if ($_SESSION['role'] === 'admin')      $back_url = "../admin/projects.php";
 
+// Logo home URL — always the role's dashboard
+$home_url = "../student/dashboard.php";
+if ($_SESSION['role'] === 'supervisor') $home_url = "../supervisor/dashboard.php";
+if ($_SESSION['role'] === 'admin')      $home_url = "../admin/dashboard.php";
+
 // Status colour mapping
 $status_colors = [
     'Submitted'         => '#5bc8f5',
@@ -116,7 +121,7 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
             transition: color 0.2s, border-color 0.2s, background 0.2s;
         }
         .back-btn:hover { color: #5bc8f5; border-color: rgba(91,200,245,0.38); background: rgba(91,200,245,0.08); }
-        .logo-wrap { display: flex; align-items: center; gap: 9px; }
+        .logo-wrap { display: flex; align-items: center; gap: 9px; text-decoration: none; }
         .logo-dot { width: 9px; height: 9px; border-radius: 50%; background: #5bc8f5; box-shadow: 0 0 8px #5bc8f5; }
         .logo-text { font-size: 21px; font-weight: 700; color: #e8f4fd; letter-spacing: 0.5px; }
         .header-right { display: flex; align-items: center; gap: 16px; }
@@ -355,10 +360,10 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
 <header class="header">
     <div class="header-left">
         <a href="<?php echo $back_url; ?>" class="back-btn">← Back</a>
-        <div class="logo-wrap">
+        <a href="<?php echo $home_url; ?>" class="logo-wrap">
             <span class="logo-dot"></span>
             <span class="logo-text">Mentra</span>
-        </div>
+        </a>
     </div>
     <div class="header-right">
         <?php echo mentra_notification_bell($conn, $_SESSION['user_id']); ?>

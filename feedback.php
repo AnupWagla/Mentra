@@ -81,7 +81,7 @@ mysqli_stmt_close($stmt);
 
 
 <header class="header">
-    <h2>Mentra</h2>
+    <a href="supervisor/dashboard.php" class="logo">Mentra</a>
     <div class="header-right">
         <?php echo mentra_notification_bell($conn, $_SESSION['user_id']); ?>
         <span class="username"><?php echo htmlspecialchars($_SESSION['name']); ?></span>
