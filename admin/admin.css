@@ -199,13 +199,25 @@ body {
     font-weight: 700;
 }
 
+.stat-card h3 {
+    overflow-wrap: break-word;
+}
+
+@media (max-width: 1100px) {
+    .stat-card { padding: 24px 18px; min-height: 140px; }
+    .stat-card h3 { font-size: 12px; letter-spacing: 0.4px; margin-bottom: 12px; }
+    .stat-card strong { font-size: 40px; }
+}
+
 /* ── ADMIN LINKS ───────────────────────────────── */
 .admin-links {
     display: flex;
     gap: 16px;
     flex-wrap: wrap;
     justify-content: center;
-    margin: 8px 0 0;
+    margin: 28px 0 32px;
+    position: relative;
+    z-index: 2;
 }
 
 .admin-links a {
@@ -218,7 +230,7 @@ body {
     font-size: 15px;
     font-weight: 600;
     transition: 0.2s;
-    min-width: 190px;
+    min-width: 170px;
     text-align: center;
 }
 
