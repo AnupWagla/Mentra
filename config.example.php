@@ -7,8 +7,9 @@
 // ============================================================
 return [
     'db_host' => 'localhost',
-    'db_user' => 'mentra_user',
-    'db_pass' => 'CHANGE_ME',          // MariaDB password for mentra_user
+    // XAMPP default for local testing is user "root" with an EMPTY password:
+    'db_user' => 'root',
+    'db_pass' => '',                   // '' = empty (XAMPP default). Or set a real password.
     'db_name' => 'mentra',
-    'admin_password' => 'CHANGE_ME',   // saved copy of the admin login password
+    'admin_password' => '',           // optional: note of your admin password (local only)
 ];

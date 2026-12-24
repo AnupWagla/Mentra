@@ -13,7 +13,7 @@ $username = $cfg['db_user'] ?? (getenv('MENTRA_DB_USER') ?: 'mentra_user');
 $password = $cfg['db_pass'] ?? getenv('MENTRA_DB_PASS');
 $database = $cfg['db_name'] ?? (getenv('MENTRA_DB_NAME') ?: 'mentra');
 
-if ($password === false || $password === null || $password === '' || $password === 'CHANGE_ME') {
+if ($password === false || $password === null || $password === 'CHANGE_ME') {
     die("Database password is not configured. Copy config.example.php to config.local.php and set db_pass.");
 }
 
