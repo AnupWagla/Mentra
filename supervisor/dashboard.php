@@ -4,6 +4,8 @@ require_once __DIR__ . "/../db.php";
 require_once __DIR__ . "/../backend/github_ui.php";
 require_once __DIR__ . "/../backend/milestone_ui.php";
 require_once __DIR__ . "/../backend/notifications.php";
+require_once __DIR__ . "/../backend/weekly_log.php";
+require_once __DIR__ . "/../backend/meetings.php";
 
 $supervisor_id = $_SESSION["user_id"];
 
@@ -22,10 +24,14 @@ $pending_review  = sv_count($conn, "SELECT COUNT(*) FROM projects JOIN superviso
 $revision_req    = sv_count($conn, "SELECT COUNT(*) FROM projects JOIN supervisor_assignments sa ON projects.id = sa.project_id WHERE sa.supervisor_id = ? AND projects.status = 'Revision Required'", $supervisor_id);
 $approved        = sv_count($conn, "SELECT COUNT(*) FROM projects JOIN supervisor_assignments sa ON projects.id = sa.project_id WHERE sa.supervisor_id = ? AND projects.status = 'Approved'", $supervisor_id);
 
-// My assigned projects with student info + version count
+// My assigned projects with student info + version count (+ optional columns when migrated)
 $dlCol = milestones_tables_ready($conn) ? "p.deadline," : "NULL AS deadline,";
+$ghCols = github_tables_ready($conn)
+    ? "p.github_last_commit_at, p.github_last_commit_message, p.git_link,"
+    : "NULL AS github_last_commit_at, NULL AS github_last_commit_message, NULL AS git_link,";
 $sql = "SELECT
             {$dlCol}
+            {$ghCols}
             p.id, p.title, p.category, p.status, p.updated_at,
             u.full_name AS student_name, u.email AS student_email,
             u.roll_number, u.department, u.batch, u.semester,
@@ -42,6 +48,24 @@ mysqli_stmt_bind_param($stmt, "ii", $supervisor_id, $supervisor_id);
 mysqli_stmt_execute($stmt);
 $projects = mysqli_fetch_all(mysqli_stmt_get_result($stmt), MYSQLI_ASSOC);
 mysqli_stmt_close($stmt);
+
+/* Search + status filter (applied in PHP over the assigned list) */
+$all_statuses = ['Submitted', 'Under Review', 'Revision Required', 'Approved', 'Rejected'];
+$status_filter = $_GET['status'] ?? 'All';
+if ($status_filter !== 'All' && !in_array($status_filter, $all_statuses, true)) {
+    $status_filter = 'All';
+}
+$q = trim($_GET['q'] ?? '');
+$status_counts = array_fill_keys($all_statuses, 0);
+foreach ($projects as $p) {
+    if (isset($status_counts[$p['status']])) $status_counts[$p['status']]++;
+}
+$visible_projects = array_values(array_filter($projects, function ($p) use ($status_filter, $q) {
+    if ($status_filter !== 'All' && $p['status'] !== $status_filter) return false;
+    if ($q !== '' && stripos($p['student_name'] . ' ' . $p['student_email'] . ' ' . $p['title'], $q) === false) return false;
+    return true;
+}));
+$filter_active = $status_filter !== 'All' || $q !== '';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -87,80 +111,124 @@ mysqli_stmt_close($stmt);
         </div>
     </div>
 
-    <!-- My Students -->
+    <!-- My Students: rich cards (no wide table / horizontal scroll) -->
     <div class="section-card">
-        <h2 class="section-heading">My Assigned Students</h2>
+        <h2 class="section-heading">My Assigned Students
+            <span style="font-size:13px;color:#8ea6b8;font-weight:400;">
+                · showing <?= count($visible_projects) ?> of <?= count($projects) ?>
+            </span>
+        </h2>
+
+        <div class="sv-toolbar">
+            <div class="sv-filter">
+                <a href="?status=All<?= $q !== '' ? '&q=' . urlencode($q) : '' ?>" class="<?= $status_filter === 'All' ? 'active' : '' ?>">All (<?= count($projects) ?>)</a>
+                <?php foreach ($all_statuses as $st): ?>
+                <a href="?status=<?= urlencode($st) ?><?= $q !== '' ? '&q=' . urlencode($q) : '' ?>" class="<?= $status_filter === $st ? 'active' : '' ?>"><?= htmlspecialchars($st) ?> (<?= $status_counts[$st] ?>)</a>
+                <?php endforeach; ?>
+            </div>
+            <form method="GET" class="sv-search">
+                <?php if ($status_filter !== 'All'): ?>
+                <input type="hidden" name="status" value="<?= htmlspecialchars($status_filter) ?>">
+                <?php endif; ?>
+                <input type="text" name="q" value="<?= htmlspecialchars($q) ?>" placeholder="Search name, email, project…">
+                <button type="submit" class="sv-search-btn">Search</button>
+                <?php if ($filter_active): ?>
+                <a href="dashboard.php" class="sv-clear">Clear ✕</a>
+                <?php endif; ?>
+            </form>
+        </div>
 
         <?php if (empty($projects)): ?>
-            <p class="empty-msg">No students have been assigned to you yet.</p>
+            <p class="empty-msg">No students have been assigned to you yet. Ask the admin to assign a project to you (Admin → Projects → Manage Assignment).</p>
+        <?php elseif (empty($visible_projects)): ?>
+            <p class="empty-msg">No students match this filter/search. <a href="dashboard.php">Show all</a></p>
         <?php else: ?>
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Student</th>
-                            <th>Department / Batch</th>
-                            <th>Project</th>
-                            <th>Submissions</th>
-                            <th>GitHub Heartbeat</th>
-                            <th>Progress</th>
-                            <th>Deadline</th>
-                            <th>Last Update</th>
-                            <th>Status</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($projects as $p): ?>
-                        <tr>
-                            <td>
-                                <div class="student-name"><?= htmlspecialchars($p['student_name']) ?></div>
-                                <div class="student-email"><?= htmlspecialchars($p['student_email']) ?></div>
-                            </td>
-                            <td>
-                                <?= htmlspecialchars($p['department'] ?? '—') ?>
-                                <?php if ($p['batch']): ?>
-                                    <br><small><?= htmlspecialchars($p['batch']) ?> · Sem <?= htmlspecialchars($p['semester'] ?? '?') ?></small>
-                                <?php endif; ?>
-                            </td>
-                            <td>
-                                <strong><?= htmlspecialchars($p['title']) ?></strong>
-                                <?php if ($p['category']): ?>
-                                    <br><small><?= htmlspecialchars($p['category']) ?></small>
-                                <?php endif; ?>
-                            </td>
-                            <td><?= $p['versions'] ?> version<?= $p['versions'] != 1 ? 's' : '' ?></td>
-                            <td>
-                                <?php
-                                $gh_act = github_get_activity($conn, (int)$p['id'], GITHUB_SYNC_DAYS);
-                                $gh_stats = github_compute_stats($gh_act['commits'], $gh_act['submissions']);
-                                echo mentra_health_badge($gh_stats);
-                                if ($gh_stats['health'] === 'flatline') {
-                                    echo '<br><small style="color:#f87171;">⚠ flatline — check student</small>';
-                                    // One flatline notification per day (Phase 3)
-                                    notify_once_per_day($conn, $supervisor_id, (int)$p['id'], 'github_flatline',
-                                        "💓 Flatline: {$p['student_name']} has no GitHub activity for "
-                                        . (int)$gh_stats['days_since_active'] . " days on “{$p['title']}”.");
-                                }
-                                ?>
-                            </td>
-                            <td>
-                                <?php
-                                $ms_prog = milestones_progress($conn, (int)$p['id']);
-                                echo mentra_progress_bar($ms_prog['percent']);
-                                echo '<small style="color:#8ea6b8;">🎯 ' . (int)$ms_prog['percent'] . '% · '
-                                   . (int)$ms_prog['done'] . '/' . (int)$ms_prog['total'] . ' milestones</small>';
-                                ?>
-                            </td>
-                            <td><?= mentra_deadline_badge($p, $ms_prog['percent']) ?></td>
-                            <td><?= date('d M Y', strtotime($p['updated_at'])) ?></td>
-                            <td><span class="status-badge status-<?= strtolower(str_replace(' ', '-', $p['status'])) ?>"><?= htmlspecialchars($p['status']) ?></span></td>
-                            <td><a href="view_project.php?id=<?= $p['id'] ?>" class="btn-review">Review</a></td>
-                        </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
+        <div class="sv-grid">
+            <?php foreach ($visible_projects as $p): ?>
+                <?php
+                $gh_act = github_get_activity($conn, (int)$p['id'], GITHUB_SYNC_DAYS);
+                $gh_stats = github_compute_stats($gh_act['commits'], $gh_act['submissions']);
+                if ($gh_stats['health'] === 'flatline') {
+                    // One flatline notification per day (Phase 3)
+                    notify_once_per_day($conn, $supervisor_id, (int)$p['id'], 'github_flatline',
+                        "💓 Flatline: {$p['student_name']} has no GitHub activity for "
+                        . (int)$gh_stats['days_since_active'] . " days on “{$p['title']}”.");
+                }
+                $ms_prog = milestones_progress($conn, (int)$p['id']);
+                $wl_latest = weekly_log_latest($conn, (int)$p['id']);
+                $mt_pending = meetings_pending_count($conn, (int)$p['id']);
+                // Latest feedback preview
+                $latest_fb = null;
+                $fb_stmt = mysqli_prepare($conn, "SELECT feedback, status, created_at FROM feedback WHERE project_id = ? ORDER BY created_at DESC LIMIT 1");
+                if ($fb_stmt) {
+                    $pid = (int)$p['id'];
+                    mysqli_stmt_bind_param($fb_stmt, 'i', $pid);
+                    mysqli_stmt_execute($fb_stmt);
+                    $latest_fb = mysqli_fetch_assoc(mysqli_stmt_get_result($fb_stmt));
+                    mysqli_stmt_close($fb_stmt);
+                }
+                ?>
+                <article class="sv-card">
+                    <div class="sv-top">
+                        <div class="sv-avatar"><?= strtoupper(substr($p['student_name'], 0, 1)) ?></div>
+                        <div class="sv-who">
+                            <div class="sv-name"><?= htmlspecialchars($p['student_name']) ?></div>
+                            <div class="sv-email"><?= htmlspecialchars($p['student_email']) ?></div>
+                            <div class="sv-roll">
+                                <?= htmlspecialchars($p['roll_number'] ?: '—') ?> ·
+                                <?= htmlspecialchars($p['department'] ?? '—') ?><?= $p['batch'] ? ' · ' . htmlspecialchars($p['batch']) . ' · Sem ' . htmlspecialchars($p['semester'] ?? '?') : '' ?>
+                            </div>
+                        </div>
+                        <span class="status-badge status-<?= strtolower(str_replace(' ', '-', $p['status'])) ?>"><?= htmlspecialchars($p['status']) ?></span>
+                    </div>
+
+                    <div class="sv-project">
+                        <strong><?= htmlspecialchars($p['title']) ?></strong>
+                        <?php if ($p['category']): ?><span class="sv-cat"><?= htmlspecialchars($p['category']) ?></span><?php endif; ?>
+                    </div>
+
+                    <?php echo mentra_progress_bar($ms_prog['percent']); ?>
+                    <div class="sv-progress-row">
+                        <span>🎯 <strong style="color:#5bc8f5;"><?= (int)$ms_prog['percent'] ?>%</strong> · <?= (int)$ms_prog['done'] ?>/<?= (int)$ms_prog['total'] ?> milestones</span>
+                        <?= mentra_deadline_badge($p, $ms_prog['percent']) ?>
+                    </div>
+
+                    <div class="sv-chips">
+                        <?= mentra_health_badge($gh_stats) ?>
+                        <span class="sv-chip">📁 <?= (int)$p['versions'] ?> submission<?= (int)$p['versions'] !== 1 ? 's' : '' ?></span>
+                        <span class="sv-chip">🕐 Updated <?= date('d M Y', strtotime($p['updated_at'])) ?></span>
+                        <span class="sv-chip">🗓️ Weekly log: <?= $wl_latest ? 'week of ' . date('d M', strtotime($wl_latest['week_start'])) : 'none yet' ?></span>
+                        <?php if ($mt_pending > 0): ?>
+                        <span class="sv-chip sv-chip-warn">🤝 <?= $mt_pending ?> meeting<?= $mt_pending !== 1 ? 's' : '' ?> pending</span>
+                        <?php endif; ?>
+                    </div>
+
+                    <?php if (!empty($p['git_link'])): ?>
+                    <p class="sv-lastcommit">
+                        <strong>GitHub:</strong>
+                        <?php if (!empty($p['github_last_commit_at'])): ?>
+                            <?= htmlspecialchars($p['github_last_commit_message'] ?: '—') ?> · <?= date('d M Y', strtotime($p['github_last_commit_at'])) ?>
+                        <?php else: ?>
+                            linked, not synced yet — open the project and press Sync GitHub
+                        <?php endif; ?>
+                    </p>
+                    <?php endif; ?>
+
+                    <?php if ($latest_fb): ?>
+                    <div class="sv-feedback">
+                        <strong>💬 Latest feedback:</strong>
+                        <?= htmlspecialchars(mb_strimwidth($latest_fb['feedback'], 0, 160, '…')) ?>
+                        <span style="color:#5a7fa8;">· <?= date('d M Y', strtotime($latest_fb['created_at'])) ?></span>
+                    </div>
+                    <?php endif; ?>
+
+                    <div class="sv-actions">
+                        <a href="view_project.php?id=<?= $p['id'] ?>" class="btn-review">Review Project →</a>
+                        <a href="mailto:<?= htmlspecialchars($p['student_email']) ?>" class="sv-mail">✉ Email student</a>
+                    </div>
+                </article>
+            <?php endforeach; ?>
+        </div>
         <?php endif; ?>
     </div>
 

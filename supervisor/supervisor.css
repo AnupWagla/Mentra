@@ -218,6 +218,55 @@ tbody tr:hover td { background: rgba(91,200,245,0.04); }
 .gh-alert-ok { background: rgba(52,211,153,0.12); border: 1px solid rgba(52,211,153,0.4); color: #34d399; }
 .gh-alert-err { background: rgba(248,113,113,0.12); border: 1px solid rgba(248,113,113,0.4); color: #f87171; }
 
+/* ── ASSIGNED STUDENT CARDS (full, no scroll table) ── */
+.sv-toolbar { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.sv-filter { display: flex; gap: 8px; flex-wrap: wrap; }
+.sv-filter a { padding: 7px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; color: #8ea6b8; border: 1px solid rgba(91,200,245,0.28); text-decoration: none; transition: 0.2s; }
+.sv-filter a:hover { color: #5bc8f5; border-color: rgba(91,200,245,0.6); }
+.sv-filter a.active { background: #5bc8f5; color: #101922; border-color: #5bc8f5; }
+.sv-search { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.sv-search input[type="text"] {
+    background: rgba(0,0,0,0.28); border: 1px solid rgba(91,200,245,0.28); border-radius: 8px;
+    color: #d7e6f2; font-family: inherit; font-size: 13px; padding: 9px 12px; outline: none; min-width: 220px;
+}
+.sv-search input[type="text"]:focus { border-color: #5bc8f5; }
+.sv-search-btn { padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; background: rgba(91,200,245,0.12); color: #5bc8f5; border: 1px solid rgba(91,200,245,0.45); }
+.sv-search-btn:hover { background: rgba(91,200,245,0.25); }
+.sv-clear { color: #f87171; font-size: 13px; text-decoration: none; }
+.sv-clear:hover { text-decoration: underline; }
+.sv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 16px; }
+.sv-card {
+    background: rgba(255,255,255,0.02); border: 1px solid rgba(91,200,245,0.18);
+    border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 12px;
+    transition: border-color 0.2s, transform 0.2s;
+}
+.sv-card:hover { border-color: rgba(91,200,245,0.45); transform: translateY(-2px); }
+.sv-top { display: flex; gap: 12px; align-items: flex-start; }
+.sv-avatar {
+    width: 52px; height: 52px; border-radius: 50%; flex-shrink: 0;
+    background: rgba(91,200,245,0.16); border: 2px solid #5bc8f5;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 700; color: #5bc8f5;
+}
+.sv-who { flex: 1; min-width: 0; }
+.sv-name { font-size: 16px; font-weight: 700; color: #fff; }
+.sv-email { font-size: 12px; color: #8ea6b8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sv-roll { font-size: 12px; color: #5a7fa8; margin-top: 2px; }
+.sv-project { font-size: 15px; color: #edf4f8; }
+.sv-project strong { font-weight: 700; }
+.sv-cat { display: inline-block; margin-left: 8px; font-size: 11px; font-weight: 700; color: #5bc8f5; background: rgba(91,200,245,0.12); border: 1px solid rgba(91,200,245,0.25); padding: 2px 9px; border-radius: 14px; vertical-align: middle; }
+.sv-progress-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px; color: #8ea6b8; }
+.sv-chips { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.sv-chip { font-size: 12px; color: #8ea6b8; background: rgba(91,200,245,0.07); border: 1px solid rgba(91,200,245,0.16); padding: 4px 10px; border-radius: 16px; }
+.sv-chip-warn { color: #f59e0b; border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.10); font-weight: 700; }
+.sv-lastcommit { font-size: 12px; color: #8ea6b8; line-height: 1.5; margin: 0; }
+.sv-lastcommit strong { color: #c2d5e3; }
+.sv-feedback { background: rgba(91,200,245,0.06); border-left: 3px solid #5bc8f5; border-radius: 0 9px 9px 0; padding: 10px 12px; font-size: 13px; color: #a3b9ca; line-height: 1.5; }
+.sv-feedback strong { color: #d7e6f2; }
+.sv-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: auto; align-items: center; }
+.sv-mail { padding: 7px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; color: #8ea6b8; border: 1px solid rgba(91,200,245,0.3); text-decoration: none; }
+.sv-mail:hover { color: #5bc8f5; }
+
 /* ── RESPONSIVE ──────────────────── */
 @media (max-width: 700px) {
     .stats { grid-template-columns: repeat(2,1fr); }
