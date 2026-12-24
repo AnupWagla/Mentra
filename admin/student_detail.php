@@ -5,6 +5,7 @@ require_once "../backend/github_ui.php";
 require_once "../backend/milestone_ui.php";
 require_once "../backend/weekly_log.php";
 require_once "../backend/meetings.php";
+require_once "../backend/admin_account.php";
 /** @var mysqli $conn */
 
 if (!isset($_GET['id']) || intval($_GET['id']) <= 0) {
@@ -126,6 +127,7 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
     <?php echo mentra_milestone_flash(); ?>
     <?php echo mentra_weekly_log_flash(); ?>
     <?php echo mentra_meeting_flash(); ?>
+    <?php echo mentra_admin_account_flash(); ?>
 
     <!-- Student Info Card -->
     <div class="detail-card">
@@ -174,6 +176,9 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
             </div>
         </div>
     </div>
+
+    <!-- Account tools: change email / reset password (admin only) -->
+    <?php echo mentra_render_admin_account_card($student); ?>
 
     <!-- Projects Section -->
     <h2 class="section-title">

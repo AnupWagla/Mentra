@@ -1,6 +1,7 @@
 <?php
 require_once "../backend/admin_check.php";
 require_once "../db.php";
+require_once "../backend/admin_account.php";
 /** @var mysqli $conn */
 
 if (!isset($_GET['id']) || intval($_GET['id']) <= 0) {
@@ -67,6 +68,8 @@ $projects_result = mysqli_stmt_get_result($proj_stmt);
         <p class="subtitle">Overview and assigned student projects.</p>
     </div>
 
+    <?php echo mentra_admin_account_flash(); ?>
+
     <!-- Supervisor Info Card -->
     <div class="detail-card">
         <div class="detail-grid">
@@ -102,6 +105,9 @@ $projects_result = mysqli_stmt_get_result($proj_stmt);
             </div>
         </div>
     </div>
+
+    <!-- Account tools: change email / reset password (admin only) -->
+    <?php echo mentra_render_admin_account_card(array_merge($supervisor, ['role' => 'supervisor'])); ?>
 
     <!-- Assigned Projects Table -->
     <h2 class="section-title">

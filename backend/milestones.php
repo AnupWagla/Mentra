@@ -152,15 +152,15 @@ function milestone_deadline_status(array $project, $percent, $today = null)
     $pretty = date('d M Y', strtotime($deadline));
 
     if ($days < 0) {
-        return ['state' => 'overdue', 'label' => 'Overdue by ' . abs($days) . 'd · ' . $pretty, 'days' => $days];
+        return ['state' => 'overdue', 'label' => 'Deadline passed · ' . $pretty, 'days' => $days];
     }
     if ($days === 0) {
         return ['state' => 'due_soon', 'label' => 'Due today · ' . $pretty, 'days' => 0];
     }
     if ($days <= 3) {
-        return ['state' => 'due_soon', 'label' => "Due in {$days}d · " . $pretty, 'days' => $days];
+        return ['state' => 'due_soon', 'label' => "Due in {$days} day" . ($days === 1 ? '' : 's') . ' · ' . $pretty, 'days' => $days];
     }
-    return ['state' => 'upcoming', 'label' => 'Due ' . $pretty, 'days' => $days];
+    return ['state' => 'upcoming', 'label' => 'Deadline: ' . $pretty, 'days' => $days];
 }
 
 /** Per-milestone due chip state: overdue|due_soon|upcoming|done|none */
