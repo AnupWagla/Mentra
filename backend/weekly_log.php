@@ -90,7 +90,7 @@ function mentra_render_weekly_log_card($conn, array $project, array $opts = [])
     $range = (int)($opts['range'] ?? 30);
     $ready = weekly_log_tables_ready($conn);
 
-    $h = '<div class="ms-card"><h3 class="gh-title">🗓️ Weekly Log</h3>';
+    $h = '<div class="ms-card"><h3 class="gh-title"><i class="ti ti-calendar"></i> Weekly Log</h3>';
 
     if (!$ready) {
         $h .= '<p class="gh-empty">⚠ Weekly log is not set up yet. Run <code>database/migration_weekly_log.sql</code> in phpMyAdmin.</p></div>';
@@ -125,7 +125,7 @@ function mentra_render_weekly_log_card($conn, array $project, array $opts = [])
             $h .= '</div>';
             if ($canWrite) {
                 $h .= '<div class="ms-item-actions">'
-                   . '<a href="?id=' . (int)$project['id'] . '&range=' . $range . '&edit_log=' . (int)$row['id'] . ($opts['range_url'] ?? '') . '" class="ms-toggle-btn is-done" style="text-decoration:none;">✏️ Edit</a>'
+                   . '<a href="?id=' . (int)$project['id'] . '&range=' . $range . '&edit_log=' . (int)$row['id'] . ($opts['range_url'] ?? '') . '" class="ms-toggle-btn is-done" style="text-decoration:none;"><i class="ti ti-pencil"></i> Edit</a>'
                    . '<form method="POST" action="../backend/weekly_log_action.php" class="ms-inline-form" onsubmit="return confirm(\'Delete this weekly log entry?\');">'
                    . '<input type="hidden" name="action" value="delete">'
                    . '<input type="hidden" name="log_id" value="' . (int)$row['id'] . '">'
@@ -133,7 +133,7 @@ function mentra_render_weekly_log_card($conn, array $project, array $opts = [])
                    . '<input type="hidden" name="return_to" value="' . htmlspecialchars($returnTo) . '">'
                    . '<input type="hidden" name="student_id" value="' . (int)($opts['student_id'] ?? 0) . '">'
                    . '<input type="hidden" name="range" value="' . $range . '">'
-                   . '<button type="submit" class="ms-delete-btn" title="Delete entry">🗑</button></form>'
+                   . '<button type="submit" class="ms-delete-btn" title="Delete entry"><i class="ti ti-trash"></i></button></form>'
                    . '</div>';
             }
             $h .= '</li>';

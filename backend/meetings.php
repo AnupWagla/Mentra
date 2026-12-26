@@ -127,9 +127,14 @@ function mentra_meeting_flash()
 
 function mentra_meeting_status_pill($status)
 {
-    $colors = ['Pending' => '#f59e0b', 'Approved' => '#34d399', 'Rejected' => '#f87171', 'Completed' => '#5bc8f5'];
-    $c = $colors[$status] ?? '#8ea6b8';
-    return '<span class="ms-badge" style="color:' . $c . ';border-color:' . $c . '55;background:' . $c . '14;">'
+    $tones = [
+        'Pending'   => ['var(--st-pending)', 'var(--pending-a35)', 'var(--pending-a12)'],
+        'Approved'  => ['var(--st-ok)', 'var(--ok-a35)', 'var(--ok-a12)'],
+        'Rejected'  => ['var(--st-danger)', 'var(--danger-a35)', 'var(--danger-a12)'],
+        'Completed' => ['var(--st-progress)', 'var(--st-progress-a35)', 'var(--st-progress-bg)'],
+    ];
+    $tone = $tones[$status] ?? ['var(--st-neutral)', 'var(--border)', 'var(--st-neutral-bg)'];
+    return '<span class="ms-badge" style="color:' . $tone[0] . ';border-color:' . $tone[1] . ';background:' . $tone[2] . ';">'
          . htmlspecialchars($status) . '</span>';
 }
 
@@ -147,11 +152,11 @@ function mentra_render_meetings_card($conn, array $project, array $opts = [])
     $range = (int)($opts['range'] ?? 30);
     $ready = meetings_tables_ready($conn);
 
-    $h = '<div class="ms-card"><div class="gh-head"><h3 class="gh-title">🤝 Meeting Requests</h3>';
+    $h = '<div class="ms-card"><div class="gh-head"><h3 class="gh-title"><i class="ti ti-users"></i> Meeting Requests</h3>';
     if ($ready) {
         $pending = meetings_pending_count($conn, (int)$project['id']);
         if ($pending > 0) {
-            $h .= '<span class="ms-badge" style="color:#f59e0b;border-color:#f59e0b55;background:#f59e0b14;">' . $pending . ' pending</span>';
+            $h .= '<span class="ms-badge" style="color:var(--st-pending);border-color:var(--pending-a35);background:var(--pending-a12);">' . $pending . ' pending</span>';
         }
     }
     $h .= '</div>';
@@ -178,13 +183,13 @@ function mentra_render_meetings_card($conn, array $project, array $opts = [])
             $mine = (int)$m['requested_by'] === $userId;
             $h .= '<li class="ms-item"><div class="ms-item-main">'
                . '<span class="ms-item-title">' . htmlspecialchars($m['title']) . ' ' . mentra_meeting_status_pill($m['status']) . '</span>'
-               . '<span class="ms-desc">🕐 ' . date('d M Y, g:i A', strtotime($m['proposed_at']))
+               . '<span class="ms-desc"><i class="ti ti-clock"></i> ' . date('d M Y, g:i A', strtotime($m['proposed_at']))
                . ' · requested by ' . htmlspecialchars($m['requester_name']) . '</span>';
             if (!empty($m['purpose'])) {
                 $h .= '<span class="ms-desc">' . nl2br(htmlspecialchars($m['purpose'])) . '</span>';
             }
             if (!empty($m['response_note'])) {
-                $h .= '<span class="ms-desc"><strong style="color:#c2d5e3;">Response:</strong> ' . htmlspecialchars($m['response_note']) . '</span>';
+                $h .= '<span class="ms-desc"><strong style="color:var(--text);">Response:</strong> ' . htmlspecialchars($m['response_note']) . '</span>';
             }
             $h .= '</div><div class="ms-item-actions">';
 

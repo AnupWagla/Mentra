@@ -3,6 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
+    <?php require_once __DIR__ . '/../includes/theme-head.php'; ?>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Register - Mentra</title>
     <link rel="stylesheet" href="../style.css">
@@ -11,6 +12,7 @@
 
 <body>
 
+<div class="theme-corner"><?php include __DIR__ . '/../includes/theme-toggle.php'; ?></div>
 <div class="registersection">
 
     <a href="../index.php" class="register-logo">Mentra</a>

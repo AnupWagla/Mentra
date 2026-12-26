@@ -63,6 +63,7 @@ mysqli_stmt_close($stmt);
 <head>
 
     <meta charset="UTF-8">
+    <?php require_once __DIR__ . '/includes/theme-head.php'; ?>
 
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
@@ -83,6 +84,7 @@ mysqli_stmt_close($stmt);
 <header class="header">
     <a href="supervisor/dashboard.php" class="logo">Mentra</a>
     <div class="header-right">
+        <?php include __DIR__ . '/includes/theme-toggle.php'; ?>
         <?php echo mentra_notification_bell($conn, $_SESSION['user_id']); ?>
         <span class="username"><?php echo htmlspecialchars($_SESSION['name']); ?></span>
         <a href="supervisor/dashboard.php" class="nav-link">Dashboard</a>

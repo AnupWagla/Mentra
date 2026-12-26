@@ -7,8 +7,8 @@ body {
 
 .registersection {
     width: 600px;
-    background: rgba(91,200,245,0.06);
-    border: 2px solid #5bc8f5;
+    background: var(--acc-a06);
+    border: 2px solid var(--accent);
     border-radius: 20px;
     padding: 30px;
     margin: 30px auto;
@@ -20,19 +20,19 @@ body {
     text-decoration: none;
     font-size: 32px;
     font-weight: bold;
-    color: #5bc8f5;
+    color: var(--accent);
     margin-bottom: 15px;
 }
 
 .register-title {
     text-align: center;
-    color: #5bc8f5;
+    color: var(--accent);
     margin-bottom: 20px;
 }
 
 .info-text {
     text-align: center;
-    color: #c2d5e3;
+    color: var(--text);
     margin-bottom: 20px;
 }
 
@@ -58,28 +58,28 @@ body {
 }
 
 .optional {
-    color: #c2d5e3;
+    color: var(--text);
     font-size: 0.85em;
 }
 
 .form-control {
     width: 100%;
     padding: 12px;
-    border: 1px solid #5bc8f5;
+    border: 1px solid var(--accent);
     border-radius: 8px;
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--ov-a05);
     color: white;
 }
 
 .form-control:focus {
     outline: none;
-    box-shadow: 0 0 10px #5bc8f5;
+    box-shadow: 0 0 10px var(var(--acc-a55));
 }
 
 /* Fix dropdown options invisible on some OS themes */
 select.form-control option {
-    background: #101922;
-    color: #c2d5e3;
+    background: var(--bg);
+    color: var(--text);
 }
 
 select.form-control {
@@ -97,7 +97,7 @@ select.form-control {
     padding: 12px;
     border: none;
     border-radius: 8px;
-    background: #5bc8f5;
+    background: var(--accent);
     color: black;
     font-weight: bold;
     font-size: 1rem;
@@ -106,7 +106,7 @@ select.form-control {
 }
 
 .btn-register:hover {
-    box-shadow: 0 0 15px #5bc8f5;
+    box-shadow: 0 0 15px var(var(--acc-a55));
 }
 
 .register-footer {
@@ -115,7 +115,7 @@ select.form-control {
 }
 
 .register-footer a {
-    color: #5bc8f5;
+    color: var(--accent);
     text-decoration: none;
 }
 

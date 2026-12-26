@@ -10,11 +10,11 @@ require_once __DIR__ . '/github_sync.php';
 function mentra_health_meta($health)
 {
     return [
-        'active'   => ['label' => 'Active',            'color' => '#34d399'],
-        'slow'     => ['label' => 'Slow',              'color' => '#f59e0b'],
-        'flatline' => ['label' => 'No work — flatline', 'color' => '#f87171'],
-        'none'     => ['label' => 'No activity yet',   'color' => '#8ea6b8'],
-    ][$health] ?? ['label' => ucfirst((string)$health), 'color' => '#8ea6b8'];
+        'active'   => ['label' => 'Active',              'color' => 'var(--st-ok)',      'border' => 'var(--ok-a35)',      'bg' => 'var(--ok-a12)'],
+        'slow'     => ['label' => 'Slow',                'color' => 'var(--st-pending)', 'border' => 'var(--pending-a35)', 'bg' => 'var(--pending-a12)'],
+        'flatline' => ['label' => 'No work — flatline',  'color' => 'var(--st-danger)',  'border' => 'var(--danger-a35)',  'bg' => 'var(--danger-a12)'],
+        'none'     => ['label' => 'No activity yet',     'color' => 'var(--st-neutral)', 'border' => 'var(--border)',      'bg' => 'var(--st-neutral-bg)'],
+    ][$health] ?? ['label' => ucfirst((string)$health), 'color' => 'var(--st-neutral)', 'border' => 'var(--border)', 'bg' => 'var(--st-neutral-bg)'];
 }
 
 function mentra_health_badge(array $stats)
@@ -30,7 +30,7 @@ function mentra_health_badge(array $stats)
     } else {
         $text = '● ' . $meta['label'] . " · {$days}d ago";
     }
-    return '<span class="gh-health" style="color:' . $meta['color'] . ';border-color:' . $meta['color'] . '55;background:' . $meta['color'] . '14;">'
+    return '<span class="gh-health" style="color:' . $meta['color'] . ';border-color:' . $meta['border'] . ';background:' . $meta['bg'] . ';">'
          . htmlspecialchars($text) . '</span>';
 }
 
@@ -70,30 +70,30 @@ function mentra_render_activity_chart(array $commitsByDate, array $subsByDate = 
     // Gridlines (0 / half / max) + y labels
     foreach ([0, 0.5, 1] as $frac) {
         $gy = $y($ymax * $frac);
-        $svg .= '<line x1="' . $padL . '" y1="' . round($gy, 1) . '" x2="' . ($W - $padR) . '" y2="' . round($gy, 1) . '" stroke="rgba(91,200,245,0.12)" stroke-width="1"/>';
+        $svg .= '<line x1="' . $padL . '" y1="' . round($gy, 1) . '" x2="' . ($W - $padR) . '" y2="' . round($gy, 1) . '" style="stroke:var(--acc-a12)" stroke-width="1"/>';
         if (!$mini) {
             $gval = $ymax * $frac;
             $glabel = ($gval == floor($gval)) ? (string)(int)$gval : number_format($gval, 1);
-            $svg .= '<text x="' . ($padL - 6) . '" y="' . round($gy + 4, 1) . '" fill="#5a7fa8" font-size="11" text-anchor="end">'
+            $svg .= '<text x="' . ($padL - 6) . '" y="' . round($gy + 4, 1) . '" style="fill:var(--text-faint)" font-size="11" text-anchor="end">'
                   . $glabel . '</text>';
         }
     }
     // Area fill + heartbeat line
-    $svg .= '<polygon points="' . $padL . ',' . round($y(0), 1) . ' ' . $points . ' ' . round($x($n - 1), 1) . ',' . round($y(0), 1) . '" fill="' . $color . '" opacity="0.10"/>';
-    $svg .= '<polyline points="' . $points . '" fill="none" stroke="' . $color . '" stroke-width="' . ($mini ? 2 : 2.5) . '" stroke-linejoin="round" stroke-linecap="round"/>';
+    $svg .= '<polygon points="' . $padL . ',' . round($y(0), 1) . ' ' . $points . ' ' . round($x($n - 1), 1) . ',' . round($y(0), 1) . '" style="fill:' . $color . '" opacity="0.10"/>';
+    $svg .= '<polyline points="' . $points . '" fill="none" style="stroke:' . $color . '" stroke-width="' . ($mini ? 2 : 2.5) . '" stroke-linejoin="round" stroke-linecap="round"/>';
     // Points (with hover title in full chart) + orange Mentra-submission markers
     foreach ($dates as $i => $d) {
         $label = date('d M Y', strtotime($d)) . ' · ' . (int)$commitsByDate[$d] . ' commit(s)'
                . (($subsByDate[$d] ?? 0) > 0 ? ' · ' . (int)$subsByDate[$d] . ' submission(s)' : '');
-        $svg .= '<circle cx="' . round($x($i), 1) . '" cy="' . round($y($commitsByDate[$d]), 1) . '" r="' . ($mini ? 1.6 : 2.6) . '" fill="#101922" stroke="' . $color . '" stroke-width="1.5">'
+        $svg .= '<circle cx="' . round($x($i), 1) . '" cy="' . round($y($commitsByDate[$d]), 1) . '" r="' . ($mini ? 1.6 : 2.6) . '" style="fill:var(--surface);stroke:' . $color . '" stroke-width="1.5">'
               . ($mini ? '' : '<title>' . htmlspecialchars($label) . '</title>') . '</circle>';
         if (($subsByDate[$d] ?? 0) > 0) {
-            $svg .= '<circle cx="' . round($x($i), 1) . '" cy="' . round($y(min(1, $ymax)), 1) . '" r="3.2" fill="#f59e0b">'
+            $svg .= '<circle cx="' . round($x($i), 1) . '" cy="' . round($y(min(1, $ymax)), 1) . '" r="3.2" style="fill:var(--st-pending)">'
                   . ($mini ? '' : '<title>' . htmlspecialchars($label) . '</title>') . '</circle>';
         }
     }
     if (!$mini) {
-        $labelAt = fn($i, $anchor) => '<text x="' . round($x($i), 1) . '" y="' . ($H - 6) . '" fill="#5a7fa8" font-size="11" text-anchor="' . $anchor . '">'
+        $labelAt = fn($i, $anchor) => '<text x="' . round($x($i), 1) . '" y="' . ($H - 6) . '" style="fill:var(--text-faint)" font-size="11" text-anchor="' . $anchor . '">'
             . date('d M', strtotime($dates[$i])) . '</text>';
         $svg .= $labelAt(0, 'start');
         if ($n > 2) {
@@ -104,7 +104,7 @@ function mentra_render_activity_chart(array $commitsByDate, array $subsByDate = 
 
     $legend = $mini ? '' :
         '<div class="gh-chart-legend"><span style="color:' . $color . '">— GitHub commits / day</span>'
-        . '<span style="color:#f59e0b">● Mentra submission</span>'
+        . '<span style="color:var(--st-pending)">● Mentra submission</span>'
         . '<span>Hover a point for the date</span></div>';
 
     return '<div class="gh-chart' . ($mini ? ' gh-chart-mini' : '') . '">' . $svg . $legend . '</div>';
@@ -177,10 +177,10 @@ function mentra_render_github_card($conn, array $project, array $opts = [])
     $synced = !empty($project['github_last_sync']);
 
     $h = '<div class="gh-card">'
-       . '<div class="gh-head"><h3 class="gh-title">♥ GitHub Activity — last ' . $range . ' days</h3>'
+       . '<div class="gh-head"><h3 class="gh-title"><i class="ti ti-brand-github"></i> GitHub Activity — last ' . $range . ' days</h3>'
        . mentra_health_badge($stats) . '</div>'
        . '<p class="gh-repo"><a href="' . htmlspecialchars($project['git_link']) . '" target="_blank" rel="noopener">'
-       . '🔗 github.com/' . htmlspecialchars($repo['owner'] . '/' . $repo['repo']) . '</a></p>';
+       . '<i class="ti ti-link"></i> github.com/' . htmlspecialchars($repo['owner'] . '/' . $repo['repo']) . '</a></p>';
 
     if (!github_tables_ready($conn)) {
         $h .= '<p class="gh-empty">⚠ GitHub tracking is not set up yet. Run <code>database/migration_github_level1.sql</code> in phpMyAdmin, then sync.</p>';
@@ -252,7 +252,7 @@ function mentra_render_github_mini($conn, array $project, array $opts = [])
     $stats    = github_compute_stats($activity['commits'], $activity['submissions']);
 
     $h = '<div class="gh-mini">'
-       . '<div class="gh-mini-top"><span class="gh-mini-title">♥ GitHub heartbeat</span>' . mentra_health_badge($stats) . '</div>'
+       . '<div class="gh-mini-top"><span class="gh-mini-title"><i class="ti ti-brand-github"></i> GitHub heartbeat</span>' . mentra_health_badge($stats) . '</div>'
        . (github_tables_ready($conn) ? '' : '<p class="gh-empty" style="margin-bottom:6px;">⚠ Run <code>database/migration_github_level1.sql</code> to enable GitHub tracking.</p>')
        . mentra_render_activity_chart(array_slice($activity['commits'], -30), array_slice($activity['submissions'], -30), $stats['health'], true)
        . '<div class="gh-mini-meta">'

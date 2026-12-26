@@ -109,6 +109,7 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <?php require_once __DIR__ . '/../includes/theme-head.php'; ?>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars($student['full_name']); ?> - Student Details</title>
     <link rel="stylesheet" href="admin.css">
@@ -195,10 +196,10 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
                             <?php if (!empty($proj['category'])): ?>
                                 <span class="meta-pill"><?php echo htmlspecialchars($proj['category']); ?></span>
                             <?php endif; ?>
-                            <span class="meta-pill" style="color: #ffffff; font-weight: 600;">Status: <?php echo htmlspecialchars($proj['status']); ?></span>
+                            <span class="meta-pill" style="color:var(--text);font-weight:600;">Status: <?php echo htmlspecialchars($proj['status']); ?></span>
                             <span class="meta-pill"><?php echo (int) $proj['version_count']; ?> Versions</span>
                             <?php if (!empty($proj['supervisor_name'])): ?>
-                                <span class="meta-pill" style="color: #2ecc71;">Supervisor: <?php echo htmlspecialchars($proj['supervisor_name']); ?></span>
+                                <span class="meta-pill" style="color:var(--st-ok);">Supervisor: <?php echo htmlspecialchars($proj['supervisor_name']); ?></span>
                             <?php else: ?>
                                 <span class="meta-pill not-assigned">Supervisor: Not Assigned</span>
                             <?php endif; ?>
@@ -212,7 +213,7 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
                 </div>
 
                 <?php if (!empty($proj['description'])): ?>
-                    <p style="color: #c2d5e3; margin-bottom: 20px; font-size: 14px; line-height: 1.5;">
+                    <p style="color:var(--text);margin-bottom:20px;font-size:14px;line-height:1.5;">
                         <?php echo nl2br(htmlspecialchars($proj['description'])); ?>
                     </p>
                 <?php endif; ?>
@@ -257,11 +258,11 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
                 ]); ?>
 
                 <!-- Submissions Table -->
-                <h4 style="color: #5bc8f5; font-size: 14px; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px;">
+                <h4 style="color:var(--accent);font-size:14px;margin-bottom:12px;text-transform:uppercase;letter-spacing:0.5px;">
                     Submissions & Versions (<?php echo count($proj['versions']); ?>)
                 </h4>
 
-                <div class="table-container" style="margin-bottom: 24px;">
+                <div class="table-container" style="margin-bottom:24px;">
                     <table>
                         <thead>
                             <tr>
@@ -291,7 +292,7 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
                             <?php endforeach; ?>
                         <?php else: ?>
                             <tr>
-                                <td colspan="4" style="text-align: center; color: #8ea6b8; padding: 20px;">
+                                <td colspan="4" style="text-align:center;color:var(--text-muted);padding:20px;">
                                     No submissions recorded for this project yet.
                                 </td>
                             </tr>
@@ -301,7 +302,7 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
                 </div>
 
                 <!-- Feedback Section -->
-                <h4 style="color: #5bc8f5; font-size: 14px; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px;">
+                <h4 style="color:var(--accent);font-size:14px;margin-bottom:12px;text-transform:uppercase;letter-spacing:0.5px;">
                     Supervisor Feedback (<?php echo count($proj['feedbacks']); ?>)
                 </h4>
 
@@ -310,9 +311,9 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
                         <div class="feedback-card">
                             <div class="feedback-top">
                                 <div>
-                                    Supervisor: <strong style="color: #ffffff;"><?php echo htmlspecialchars($fb['supervisor_name']); ?></strong>
+                                    Supervisor: <strong style="color:var(--text);"><?php echo htmlspecialchars($fb['supervisor_name']); ?></strong>
                                     <?php if (!empty($fb['status'])): ?>
-                                        &bull; Verdict: <span style="color: #5bc8f5; font-weight: 600;"><?php echo htmlspecialchars($fb['status']); ?></span>
+                                        &bull; Verdict: <span style="color:var(--accent);font-weight:600;"><?php echo htmlspecialchars($fb['status']); ?></span>
                                     <?php endif; ?>
                                 </div>
                                 <div>
@@ -323,14 +324,14 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
                         </div>
                     <?php endforeach; ?>
                 <?php else: ?>
-                    <div style="background: rgba(255, 255, 255, 0.02); padding: 14px 18px; border-radius: 8px; color: #8ea6b8; font-size: 14px;">
+                    <div style="background:var(--ov-a02);padding:14px 18px;border-radius:8px;color:var(--text-muted);font-size:14px;">
                         No feedback has been recorded for this project yet.
                     </div>
                 <?php endif; ?>
             </div>
         <?php endforeach; ?>
     <?php else: ?>
-        <div class="detail-card" style="text-align: center; color: #8ea6b8; padding: 36px;">
+        <div class="detail-card" style="text-align:center;color:var(--text-muted);padding:36px;">
             No projects found for this student.
         </div>
     <?php endif; ?>

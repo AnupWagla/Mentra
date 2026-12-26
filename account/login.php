@@ -3,6 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
+    <?php require_once __DIR__ . '/../includes/theme-head.php'; ?>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Login - Mentra</title>
@@ -13,6 +14,7 @@
 
 <body>
 
+<div class="theme-corner"><?php include __DIR__ . '/../includes/theme-toggle.php'; ?></div>
 <div class="loginsection">
 
     <a href="../index.php" class="login-logo">Mentra</a>

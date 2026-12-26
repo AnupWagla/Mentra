@@ -8,8 +8,8 @@ body{
 
 .loginsection{
     width:400px;
-    background:rgba(91,200,245,0.06);
-    border:2px solid #5bc8f5;
+    background:var(--acc-a06);
+    border:2px solid var(--accent);
     border-radius:20px;
     padding:30px;
 }
@@ -20,18 +20,18 @@ body{
     text-decoration:none;
     font-size:32px;
     font-weight:bold;
-    color:#5bc8f5;
+    color:var(--accent);
     margin-bottom:15px;
 }
 
 .login-title{
     text-align:center;
-    color:#5bc8f5;
+    color:var(--accent);
     margin-bottom:10px;
 }
 .Info{
     text-align:center;
-    color:#c2d5e3;
+    color:var(--text);
     margin-bottom:25px;
 }
 
@@ -53,15 +53,15 @@ body{
 .form-control{
     width:100%;
     padding:12px;
-    border:1px solid #5bc8f5;
+    border:1px solid var(--accent);
     border-radius:8px;
-    background:rgba(255,255,255,0.05);
+    background:var(--ov-a05);
     color:white;
 }
 
 .form-control:focus{
     outline:none;
-    box-shadow:0 0 10px #5bc8f5;
+    box-shadow:0 0 10px var(var(--acc-a55));
 }
 
 .btn-login{
@@ -69,7 +69,7 @@ body{
     padding:12px;
     border:none;
     border-radius:8px;
-    background:#5bc8f5;
+    background:var(--accent);
     color:black;
     font-weight:bold;
     cursor:pointer;
@@ -77,7 +77,7 @@ body{
 }
 
 .btn-login:hover{
-    box-shadow:0 0 15px #5bc8f5;
+    box-shadow:0 0 15px var(var(--acc-a55));
 }
 
 .Option{
@@ -90,6 +90,6 @@ body{
 }
 
 .login-footer a{
-    color:#5bc8f5;
+    color:var(--accent);
     text-decoration:none;
 }

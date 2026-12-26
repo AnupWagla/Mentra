@@ -210,5 +210,5 @@ function mentra_notification_bell($conn, $user_id)
     $badge = $count > 0
         ? ' <span class="notif-badge">' . ($count > 9 ? '9+' : $count) . '</span>'
         : '';
-    return '<a href="../notifications.php" class="notif-bell" title="Notifications">🔔 Notifications' . $badge . '</a>';
+    return '<a href="../notifications.php" class="notif-bell" title="Notifications"><i class="ti ti-bell"></i> Notifications' . $badge . '</a>';
 }

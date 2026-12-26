@@ -71,6 +71,7 @@ $filter_active = $status_filter !== 'All' || $q !== '';
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <?php require_once __DIR__ . '/../includes/theme-head.php'; ?>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Supervisor Dashboard - Mentra</title>
     <link rel="stylesheet" href="supervisor.css">
@@ -80,6 +81,7 @@ $filter_active = $status_filter !== 'All' || $q !== '';
 <header class="header">
     <a href="dashboard.php" class="logo">Mentra</a>
     <div class="header-right">
+        <?php include __DIR__ . '/../includes/theme-toggle.php'; ?>
         <?php echo mentra_notification_bell($conn, $supervisor_id); ?>
         <span class="username"><?= htmlspecialchars($_SESSION['name']) ?></span>
         <a href="../account/logout.php" class="logout-link">Logout</a>
@@ -114,7 +116,7 @@ $filter_active = $status_filter !== 'All' || $q !== '';
     <!-- My Students: rich cards (no wide table / horizontal scroll) -->
     <div class="section-card">
         <h2 class="section-heading">My Assigned Students
-            <span style="font-size:13px;color:#8ea6b8;font-weight:400;">
+            <span style="font-size:13px;color:var(--text-muted);font-weight:400;">
                 · showing <?= count($visible_projects) ?> of <?= count($projects) ?>
             </span>
         </h2>
@@ -189,17 +191,17 @@ $filter_active = $status_filter !== 'All' || $q !== '';
 
                     <?php echo mentra_progress_bar($ms_prog['percent']); ?>
                     <div class="sv-progress-row">
-                        <span>🎯 <strong style="color:#5bc8f5;"><?= (int)$ms_prog['percent'] ?>%</strong> · <?= (int)$ms_prog['done'] ?>/<?= (int)$ms_prog['total'] ?> milestones</span>
+                        <span><i class="ti ti-target"></i> <strong style="color:var(--accent);"><?= (int)$ms_prog['percent'] ?>%</strong> · <?= (int)$ms_prog['done'] ?>/<?= (int)$ms_prog['total'] ?> milestones</span>
                         <?= mentra_deadline_badge($p, $ms_prog['percent']) ?>
                     </div>
 
                     <div class="sv-chips">
                         <?= mentra_health_badge($gh_stats) ?>
-                        <span class="sv-chip">📁 <?= (int)$p['versions'] ?> submission<?= (int)$p['versions'] !== 1 ? 's' : '' ?></span>
-                        <span class="sv-chip">🕐 Updated <?= date('d M Y', strtotime($p['updated_at'])) ?></span>
-                        <span class="sv-chip">🗓️ Weekly log: <?= $wl_latest ? 'week of ' . date('d M', strtotime($wl_latest['week_start'])) : 'none yet' ?></span>
+                        <span class="sv-chip"><i class="ti ti-folder"></i> <?= (int)$p['versions'] ?> submission<?= (int)$p['versions'] !== 1 ? 's' : '' ?></span>
+                        <span class="sv-chip"><i class="ti ti-clock"></i> Updated <?= date('d M Y', strtotime($p['updated_at'])) ?></span>
+                        <span class="sv-chip"><i class="ti ti-calendar"></i> Weekly log: <?= $wl_latest ? 'week of ' . date('d M', strtotime($wl_latest['week_start'])) : 'none yet' ?></span>
                         <?php if ($mt_pending > 0): ?>
-                        <span class="sv-chip sv-chip-warn">🤝 <?= $mt_pending ?> meeting<?= $mt_pending !== 1 ? 's' : '' ?> pending</span>
+                        <span class="sv-chip sv-chip-warn"><i class="ti ti-users"></i> <?= $mt_pending ?> meeting<?= $mt_pending !== 1 ? 's' : '' ?> pending</span>
                         <?php endif; ?>
                     </div>
 
@@ -216,15 +218,15 @@ $filter_active = $status_filter !== 'All' || $q !== '';
 
                     <?php if ($latest_fb): ?>
                     <div class="sv-feedback">
-                        <strong>💬 Latest feedback:</strong>
+                        <strong><i class="ti ti-message"></i> Latest feedback:</strong>
                         <?= htmlspecialchars(mb_strimwidth($latest_fb['feedback'], 0, 160, '…')) ?>
-                        <span style="color:#5a7fa8;">· <?= date('d M Y', strtotime($latest_fb['created_at'])) ?></span>
+                        <span style="color:var(--text-faint);">· <?= date('d M Y', strtotime($latest_fb['created_at'])) ?></span>
                     </div>
                     <?php endif; ?>
 
                     <div class="sv-actions">
                         <a href="view_project.php?id=<?= $p['id'] ?>" class="btn-review">Review Project →</a>
-                        <a href="mailto:<?= htmlspecialchars($p['student_email']) ?>" class="sv-mail">✉ Email student</a>
+                        <a href="mailto:<?= htmlspecialchars($p['student_email']) ?>" class="sv-mail"><i class="ti ti-mail"></i> Email student</a>
                     </div>
                 </article>
             <?php endforeach; ?>

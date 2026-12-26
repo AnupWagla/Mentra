@@ -22,7 +22,7 @@ function mentra_render_admin_account_card(array $target)
 {
     $tid = (int)$target['id'];
     $h = '<div class="detail-card ac-card">'
-       . '<h3 class="ac-title">🔐 Account — Email &amp; Password (admin only)</h3>'
+       . '<h3 class="ac-title"><i class="ti ti-lock"></i> Account — Email &amp; Password (admin only)</h3>'
        . '<p class="ac-hint">For <strong>' . htmlspecialchars($target['full_name']) . '</strong> · current login email: <strong>'
        . htmlspecialchars($target['email']) . '</strong></p>'
 

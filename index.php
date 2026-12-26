@@ -2,14 +2,11 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <?php require_once __DIR__ . '/includes/theme-head.php'; ?>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Mentra is a centralized platform for students and supervisors to manage projects, track progress, and collaborate efficiently.">
     <title>Mentra - Project Supervision & Tracking</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
 </head>
 <body>
     <nav class="navbar">
@@ -22,6 +19,7 @@
             <a href="#get-started" class="nav-link">Get Started</a>
         </div>
         <div class="nav-actions">
+            <?php include __DIR__ . '/includes/theme-toggle.php'; ?>
             <a href="account/login.php" class="btn btn-ghost">Log in</a>
             <a href="account/register.php" class="btn btn-primary">Sign up</a>
         </div>

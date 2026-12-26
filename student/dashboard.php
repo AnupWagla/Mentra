@@ -45,6 +45,7 @@ $revision_required = count(array_filter($projects, fn($p) => in_array($p['status
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <?php require_once __DIR__ . '/../includes/theme-head.php'; ?>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Dashboard - Mentra</title>
     <link rel="stylesheet" href="student.css">
@@ -54,6 +55,7 @@ $revision_required = count(array_filter($projects, fn($p) => in_array($p['status
 <header class="header">
     <a href="dashboard.php" class="logo">Mentra</a>
     <div class="header-right">
+        <?php include __DIR__ . '/../includes/theme-toggle.php'; ?>
         <?php echo mentra_notification_bell($conn, $user_id); ?>
         <span class="username"><?= htmlspecialchars($_SESSION['name']) ?></span>
         <a href="../account/logout.php" class="logout-link">Logout</a>
@@ -156,10 +158,10 @@ $revision_required = count(array_filter($projects, fn($p) => in_array($p['status
                     <p class="project-desc"><?= htmlspecialchars($project['description']) ?></p>
 
                     <div class="project-meta">
-                        <span>📁 <?= $version_count ?> submission<?= $version_count != 1 ? 's' : '' ?></span>
-                        <span>🕐 <?= date('d M Y', strtotime($project['updated_at'])) ?></span>
+                        <span><i class="ti ti-folder"></i> <?= $version_count ?> submission<?= $version_count != 1 ? 's' : '' ?></span>
+                        <span><i class="ti ti-clock"></i> <?= date('d M Y', strtotime($project['updated_at'])) ?></span>
                         <?php $wl_latest = weekly_log_latest($conn, (int)$project['id']); ?>
-                        <span>🗓️ Weekly log: <?= $wl_latest ? 'week of ' . date('d M Y', strtotime($wl_latest['week_start'])) : 'none yet' ?></span>
+                        <span><i class="ti ti-calendar"></i> Weekly log: <?= $wl_latest ? 'week of ' . date('d M Y', strtotime($wl_latest['week_start'])) : 'none yet' ?></span>
                     </div>
 
                     <?php echo mentra_render_github_mini($conn, $project, [

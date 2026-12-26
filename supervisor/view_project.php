@@ -116,6 +116,7 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
 <head>
 
     <meta charset="UTF-8">
+    <?php require_once __DIR__ . '/../includes/theme-head.php'; ?>
 
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
@@ -136,6 +137,7 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
 <header class="header">
     <a href="dashboard.php" class="logo">Mentra</a>
     <div class="header-right">
+        <?php include __DIR__ . '/../includes/theme-toggle.php'; ?>
         <?php echo mentra_notification_bell($conn, $_SESSION['user_id']); ?>
         <span class="username"><?php echo htmlspecialchars($_SESSION['name']); ?></span>
         <a href="dashboard.php" class="nav-link">Dashboard</a>

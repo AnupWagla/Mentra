@@ -18,11 +18,11 @@ $projects    = $one("SELECT COUNT(*) FROM projects");
 
 /* Projects by status */
 $status_colors = [
-    'Submitted'         => '#5bc8f5',
-    'Under Review'      => '#f59e0b',
-    'Revision Required' => '#f87171',
-    'Approved'          => '#34d399',
-    'Rejected'          => '#e74c3c',
+    'Submitted'         => 'var(--st-pending)',
+    'Under Review'      => 'var(--st-progress)',
+    'Revision Required' => 'var(--st-revision)',
+    'Approved'          => 'var(--st-ok)',
+    'Rejected'          => 'var(--st-danger)',
 ];
 $by_status = array_fill_keys(array_keys($status_colors), 0);
 $res = mysqli_query($conn, "SELECT status, COUNT(*) c FROM projects GROUP BY status");
@@ -133,21 +133,21 @@ $collect = function ($sql, $icon, $make_text) use ($conn, &$events) {
 };
 $collect("SELECT p.created_at AS event_at, p.title, u.full_name, u.id AS student_id
           FROM projects p JOIN users u ON u.id = p.student_id ORDER BY p.created_at DESC LIMIT 8",
-    '📁', fn($r) => "New project “{$r['title']}” by {$r['full_name']}");
+    '<i class="ti ti-folder"></i>', fn($r) => "New project “{$r['title']}” by {$r['full_name']}");
 $collect("SELECT pv.submitted_at AS event_at, p.title, u.full_name, u.id AS student_id, pv.version_number
           FROM project_versions pv JOIN projects p ON p.id = pv.project_id JOIN users u ON u.id = p.student_id
           ORDER BY pv.submitted_at DESC LIMIT 8",
-    '📝', fn($r) => "{$r['full_name']} submitted v{$r['version_number']} of “{$r['title']}”");
+    '<i class="ti ti-file-plus"></i>', fn($r) => "{$r['full_name']} submitted v{$r['version_number']} of “{$r['title']}”");
 $collect("SELECT f.created_at AS event_at, p.title, f.status, u.full_name, p.student_id AS student_id
           FROM feedback f JOIN projects p ON p.id = f.project_id JOIN users u ON u.id = f.supervisor_id
           ORDER BY f.created_at DESC LIMIT 8",
-    '💬', fn($r) => "Feedback on “{$r['title']}” ({$r['status']}) by {$r['full_name']}");
+    '<i class="ti ti-message"></i>', fn($r) => "Feedback on “{$r['title']}” ({$r['status']}) by {$r['full_name']}");
 if (milestones_tables_ready($conn)) {
     $collect("SELECT m.completed_at AS event_at, m.title AS milestone_title, p.title, u.full_name, u.id AS student_id
               FROM milestones m JOIN projects p ON p.id = m.project_id JOIN users u ON u.id = p.student_id
               WHERE m.is_done = 1 AND m.completed_at IS NOT NULL
               ORDER BY m.completed_at DESC LIMIT 8",
-        '🎯', fn($r) => "Milestone “{$r['milestone_title']}” done on “{$r['title']}”");
+        '<i class="ti ti-target"></i>', fn($r) => "Milestone “{$r['milestone_title']}” done on “{$r['title']}”");
 }
 usort($events, fn($a, $b) => $b['at'] <=> $a['at']);
 $events = array_slice($events, 0, 8);
@@ -163,6 +163,7 @@ $donut_offset = 0;
 
 <head>
     <meta charset="UTF-8">
+    <?php require_once __DIR__ . '/../includes/theme-head.php'; ?>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard - Mentra</title>
     <link rel="stylesheet" href="admin.css">
@@ -208,20 +209,20 @@ $donut_offset = 0;
     <!-- Stats row 2: outcomes -->
     <div class="stats">
         <div class="stat-card">
-            <h3 style="color:#f59e0b;">Under Review</h3>
-            <strong style="color:#f59e0b;"><?php echo $by_status['Under Review']; ?></strong>
+            <h3 style="color:var(--st-progress);">Under Review</h3>
+            <strong style="color:var(--st-progress);"><?php echo $by_status['Under Review']; ?></strong>
         </div>
         <div class="stat-card">
-            <h3 style="color:#f87171;">Needs Revision</h3>
-            <strong style="color:#f87171;"><?php echo $by_status['Revision Required']; ?></strong>
+            <h3 style="color:var(--st-revision);">Needs Revision</h3>
+            <strong style="color:var(--st-revision);"><?php echo $by_status['Revision Required']; ?></strong>
         </div>
         <div class="stat-card">
-            <h3 style="color:#34d399;">Approved</h3>
-            <strong style="color:#34d399;"><?php echo $by_status['Approved']; ?></strong>
+            <h3 style="color:var(--st-ok);">Approved</h3>
+            <strong style="color:var(--st-ok);"><?php echo $by_status['Approved']; ?></strong>
         </div>
         <div class="stat-card">
-            <h3 style="color:#e74c3c;">Rejected</h3>
-            <strong style="color:#e74c3c;"><?php echo $by_status['Rejected']; ?></strong>
+            <h3 style="color:var(--st-danger);">Rejected</h3>
+            <strong style="color:var(--st-danger);"><?php echo $by_status['Rejected']; ?></strong>
         </div>
     </div>
 
@@ -231,11 +232,11 @@ $donut_offset = 0;
             <h3>Projects by Status</h3>
             <div class="adm-donut-wrap">
                 <svg viewBox="0 0 140 140" width="170" height="170" role="img" aria-label="Projects by status chart">
-                    <circle cx="70" cy="70" r="54" fill="none" stroke="rgba(91,200,245,0.12)" stroke-width="22"/>
+                    <circle cx="70" cy="70" r="54" fill="none" style="stroke:var(--acc-a12)" stroke-width="22"/>
                     <g transform="rotate(-90 70 70)">
                     <?php foreach ($by_status as $label => $count): if ($count <= 0) continue; ?>
                         <?php $len = ($count / $donut_total) * $circ; ?>
-                        <circle cx="70" cy="70" r="54" fill="none" stroke="<?php echo $status_colors[$label]; ?>"
+                        <circle cx="70" cy="70" r="54" fill="none" style="stroke:<?php echo $status_colors[$label]; ?>"
                                 stroke-width="22" stroke-dasharray="<?php echo round($len, 1) . ' ' . round($circ - $len, 1); ?>"
                                 stroke-dashoffset="<?php echo round(-$donut_offset, 1); ?>">
                             <title><?php echo htmlspecialchars($label . ': ' . $count); ?></title>
@@ -243,8 +244,8 @@ $donut_offset = 0;
                         <?php $donut_offset += $len; ?>
                     <?php endforeach; ?>
                     </g>
-                    <text x="70" y="68" fill="#ffffff" font-size="24" font-weight="700" text-anchor="middle"><?php echo $projects; ?></text>
-                    <text x="70" y="86" fill="#8ea6b8" font-size="11" text-anchor="middle">projects</text>
+                    <text x="70" y="68" style="fill:var(--text)" font-size="24" font-weight="700" text-anchor="middle"><?php echo $projects; ?></text>
+                    <text x="70" y="86" style="fill:var(--text-muted)" font-size="11" text-anchor="middle">projects</text>
                 </svg>
                 <div class="adm-legend">
                     <?php foreach ($by_status as $label => $count): ?>
@@ -284,18 +285,18 @@ $donut_offset = 0;
                 $w = round($bw * 0.64, 1);
                 $y = round(125 - $h, 1);
                 $svg_bars .= '<rect x="' . $x . '" y="' . $y . '" width="' . $w . '" height="' . round($h, 1)
-                    . '" rx="3" fill="' . ($count > 0 ? '#5bc8f5' : 'rgba(91,200,245,0.18)') . '"><title>'
+                    . '" rx="3" style="fill:' . ($count > 0 ? 'var(--accent)' : 'var(--acc-a18)') . '"><title>'
                     . date('d M Y', strtotime($day)) . ': ' . $count . ' submission(s)</title></rect>';
                 $i++;
             }
             $dkeys = array_keys($daily);
             ?>
             <svg class="adm-chart" viewBox="0 0 720 150" width="100%" preserveAspectRatio="none" role="img" aria-label="Submissions in the last 14 days">
-                <line x1="0" y1="125" x2="720" y2="125" stroke="rgba(91,200,245,0.25)" stroke-width="1"/>
+                <line x1="0" y1="125" x2="720" y2="125" style="stroke:var(--acc-a25)" stroke-width="1"/>
                 <?php echo $svg_bars; ?>
-                <text x="2" y="144" fill="#5a7fa8" font-size="20"><?php echo date('d M', strtotime($dkeys[0])); ?></text>
-                <text x="360" y="144" fill="#5a7fa8" font-size="20" text-anchor="middle"><?php echo date('d M', strtotime($dkeys[7])); ?></text>
-                <text x="718" y="144" fill="#5a7fa8" font-size="20" text-anchor="end"><?php echo date('d M', strtotime(end($dkeys))); ?></text>
+                <text x="2" y="144" style="fill:var(--text-faint)" font-size="20"><?php echo date('d M', strtotime($dkeys[0])); ?></text>
+                <text x="360" y="144" style="fill:var(--text-faint)" font-size="20" text-anchor="middle"><?php echo date('d M', strtotime($dkeys[7])); ?></text>
+                <text x="718" y="144" style="fill:var(--text-faint)" font-size="20" text-anchor="end"><?php echo date('d M', strtotime(end($dkeys))); ?></text>
             </svg>
             <p class="adm-empty">Project submissions &amp; revisions per day (version uploads).</p>
         </div>
@@ -303,10 +304,10 @@ $donut_offset = 0;
 
     <!-- Needs attention -->
     <div class="adm-card" style="margin-bottom:22px;">
-        <h3>⚠ Needs Attention</h3>
+        <h3><i class="ti ti-alert-triangle"></i> Needs Attention</h3>
         <div class="adm-grid" style="margin-bottom:0;">
             <div>
-                <h4 class="adm-sub">💓 No activity for 7+ days</h4>
+                <h4 class="adm-sub"><i class="ti ti-activity"></i> No activity for 7+ days</h4>
                 <?php if (empty($stale)): ?>
                     <p class="adm-empty">No stale projects — everybody is active. 🎉</p>
                 <?php else: ?>
@@ -322,7 +323,7 @@ $donut_offset = 0;
                 <?php endif; ?>
             </div>
             <div>
-                <h4 class="adm-sub">⏰ Overdue deadlines</h4>
+                <h4 class="adm-sub"><i class="ti ti-clock"></i> Overdue deadlines</h4>
                 <?php if (empty($overdue)): ?>
                     <p class="adm-empty">No overdue deadlines.</p>
                 <?php else: ?>
@@ -337,7 +338,7 @@ $donut_offset = 0;
                 </ul>
                 <?php endif; ?>
 
-                <h4 class="adm-sub" style="margin-top:20px;">⏳ Waiting longest for review</h4>
+                <h4 class="adm-sub" style="margin-top:20px;"><i class="ti ti-hourglass"></i> Waiting longest for review</h4>
                 <?php if (empty($waiting)): ?>
                     <p class="adm-empty">Nothing waiting for review.</p>
                 <?php else: ?>
@@ -357,7 +358,7 @@ $donut_offset = 0;
 
     <!-- Recent activity -->
     <div class="adm-card">
-        <h3>🕐 Recent Activity</h3>
+        <h3><i class="ti ti-clock"></i> Recent Activity</h3>
         <?php if (empty($events)): ?>
             <p class="adm-empty">No activity recorded yet.</p>
         <?php else: ?>

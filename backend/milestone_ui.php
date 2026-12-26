@@ -21,7 +21,7 @@ function mentra_milestone_flash()
 function mentra_progress_bar($percent, $class = '')
 {
     $percent = max(0, min(100, (int)$percent));
-    $color = $percent >= 100 ? '#34d399' : ($percent >= 50 ? '#5bc8f5' : '#f59e0b');
+    $color = $percent >= 100 ? 'var(--st-ok)' : ($percent >= 50 ? 'var(--accent)' : 'var(--st-pending)');
     return '<div class="ms-bar ' . htmlspecialchars($class) . '" role="progressbar" aria-valuenow="' . $percent . '" aria-valuemin="0" aria-valuemax="100">'
          . '<div class="ms-bar-fill" style="width:' . $percent . '%;background:' . $color . ';"></div></div>';
 }
@@ -29,16 +29,16 @@ function mentra_progress_bar($percent, $class = '')
 function mentra_deadline_badge(array $project, $percent)
 {
     $st = milestone_deadline_status($project, $percent);
-    $colors = [
-        'done'     => '#34d399',
-        'overdue'  => '#f87171',
-        'due_soon' => '#f59e0b',
-        'upcoming' => '#5bc8f5',
-        'none'     => '#8ea6b8',
+    $tones = [
+        'done'     => ['var(--st-ok)', 'var(--ok-a35)', 'var(--st-ok-bg)'],
+        'overdue'  => ['var(--st-danger)', 'var(--danger-a35)', 'var(--st-danger-bg)'],
+        'due_soon' => ['var(--st-pending)', 'var(--pending-a35)', 'var(--st-pending-bg)'],
+        'upcoming' => ['var(--st-progress)', 'var(--st-progress-a35)', 'var(--st-progress-bg)'],
+        'none'     => ['var(--st-neutral)', 'var(--border)', 'var(--st-neutral-bg)'],
     ];
-    $c = $colors[$st['state']] ?? '#8ea6b8';
-    $icon = ['done' => '✓', 'overdue' => '⚠', 'due_soon' => '⏰', 'upcoming' => '📅', 'none' => '📅'][$st['state']] ?? '';
-    return '<span class="ms-badge" style="color:' . $c . ';border-color:' . $c . '55;background:' . $c . '14;">'
+    $tone = $tones[$st['state']] ?? $tones['none'];
+    $icon = ['done' => '✓', 'overdue' => '<i class="ti ti-alert-triangle"></i>', 'due_soon' => '<i class="ti ti-clock"></i>', 'upcoming' => '<i class="ti ti-calendar"></i>', 'none' => '<i class="ti ti-calendar"></i>'][$st['state']] ?? '';
+    return '<span class="ms-badge" style="color:' . $tone[0] . ';border-color:' . $tone[1] . ';background:' . $tone[2] . ';">'
          . $icon . ' ' . htmlspecialchars($st['label']) . '</span>';
 }
 
@@ -69,29 +69,29 @@ function mentra_render_progress_chart(array $series, array $completions = [], $m
     }
     $points = trim($points);
     $lastPct = (float)end($series);
-    $color = $lastPct >= 100 ? '#34d399' : '#5bc8f5';
+    $color = $lastPct >= 100 ? 'var(--st-ok)' : 'var(--accent)';
 
     $svg = '<svg class="ms-chart-svg" viewBox="0 0 ' . $W . ' ' . $H . '" width="100%" preserveAspectRatio="none"'
          . ' role="img" aria-label="Milestone progress over the last ' . $n . ' days">';
     foreach ([0, 50, 100] as $gv) {
         $gy = $y($gv);
-        $svg .= '<line x1="' . $padL . '" y1="' . round($gy, 1) . '" x2="' . ($W - $padR) . '" y2="' . round($gy, 1) . '" stroke="rgba(91,200,245,0.12)" stroke-width="1"/>';
+        $svg .= '<line x1="' . $padL . '" y1="' . round($gy, 1) . '" x2="' . ($W - $padR) . '" y2="' . round($gy, 1) . '" style="stroke:var(--acc-a12)" stroke-width="1"/>';
         if (!$mini) {
-            $svg .= '<text x="' . ($padL - 6) . '" y="' . round($gy + 4, 1) . '" fill="#5a7fa8" font-size="11" text-anchor="end">' . $gv . '%</text>';
+            $svg .= '<text x="' . ($padL - 6) . '" y="' . round($gy + 4, 1) . '" style="fill:var(--text-faint)" font-size="11" text-anchor="end">' . $gv . '%</text>';
         }
     }
-    $svg .= '<polygon points="' . $padL . ',' . round($y(0), 1) . ' ' . $points . ' ' . round($x($n - 1), 1) . ',' . round($y(0), 1) . '" fill="' . $color . '" opacity="0.10"/>';
-    $svg .= '<polyline points="' . $points . '" fill="none" stroke="' . $color . '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
+    $svg .= '<polygon points="' . $padL . ',' . round($y(0), 1) . ' ' . $points . ' ' . round($x($n - 1), 1) . ',' . round($y(0), 1) . '" style="fill:' . $color . '" opacity="0.10"/>';
+    $svg .= '<polyline points="' . $points . '" fill="none" style="stroke:' . $color . '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
     foreach ($dates as $i => $d) {
         if (!empty($completions[$d])) {
             $label = date('d M Y', strtotime($d)) . ' · ' . (int)$completions[$d]
                    . ' milestone(s) done · ' . rtrim(rtrim(number_format($series[$d], 1), '0'), '.') . '% complete';
-            $svg .= '<circle cx="' . round($x($i), 1) . '" cy="' . round($y($series[$d]), 1) . '" r="3.4" fill="#f59e0b" stroke="#101922" stroke-width="1.2">'
+            $svg .= '<circle cx="' . round($x($i), 1) . '" cy="' . round($y($series[$d]), 1) . '" r="3.4" style="fill:var(--st-pending);stroke:var(--surface)" stroke-width="1.2">'
                   . ($mini ? '' : '<title>' . htmlspecialchars($label) . '</title>') . '</circle>';
         }
     }
     if (!$mini) {
-        $labelAt = fn($i, $anchor) => '<text x="' . round($x($i), 1) . '" y="' . ($H - 6) . '" fill="#5a7fa8" font-size="11" text-anchor="' . $anchor . '">'
+        $labelAt = fn($i, $anchor) => '<text x="' . round($x($i), 1) . '" y="' . ($H - 6) . '" style="fill:var(--text-faint)" font-size="11" text-anchor="' . $anchor . '">'
             . date('d M', strtotime($dates[$i])) . '</text>';
         $svg .= $labelAt(0, 'start');
         if ($n > 2) {
@@ -102,7 +102,7 @@ function mentra_render_progress_chart(array $series, array $completions = [], $m
 
     $legend = $mini ? '' :
         '<div class="gh-chart-legend"><span style="color:' . $color . '">— % milestones done</span>'
-        . '<span style="color:#f59e0b">● milestone completed</span></div>';
+        . '<span style="color:var(--st-pending)">● milestone completed</span></div>';
 
     return '<div class="ms-chart' . ($mini ? ' ms-chart-mini' : '') . '">' . $svg . $legend . '</div>';
 }
@@ -112,7 +112,7 @@ function mentra_render_milestone_mini($conn, array $project)
 {
     $prog = milestones_progress($conn, (int)$project['id']);
     $h = '<div class="ms-mini">'
-       . '<div class="ms-mini-top"><span class="ms-mini-title">🎯 Milestones</span>'
+       . '<div class="ms-mini-top"><span class="ms-mini-title"><i class="ti ti-target"></i> Milestones</span>'
        . '<span class="ms-mini-label">' . (int)$prog['done'] . '/' . (int)$prog['total'] . ' done · <strong>' . (int)$prog['percent'] . '%</strong></span></div>'
        . mentra_progress_bar($prog['percent'])
        . '<div class="ms-mini-meta">' . mentra_deadline_badge($project, $prog['percent']) . '</div>'
@@ -147,11 +147,11 @@ function mentra_render_milestones_card($conn, array $project, array $opts = [])
     $ready = milestones_tables_ready($conn);
 
     $h = '<div class="ms-card">'
-       . '<div class="gh-head"><h3 class="gh-title">🎯 Milestones &amp; Progress — last ' . $range . ' days</h3>'
+       . '<div class="gh-head"><h3 class="gh-title"><i class="ti ti-target"></i> Milestones &amp; Progress — last ' . $range . ' days</h3>'
        . mentra_deadline_badge($project, $prog['percent']) . '</div>';
 
     if (!$ready) {
-        $h .= '<p class="gh-empty">⚠ Milestones are not set up yet. Run <code>database/migration_milestones.sql</code> in phpMyAdmin.</p></div>';
+        $h .= '<p class="gh-empty"><i class="ti ti-alert-triangle"></i> Milestones are not set up yet. Run <code>database/migration_milestones.sql</code> in phpMyAdmin.</p></div>';
         return $h;
     }
 
@@ -171,7 +171,7 @@ function mentra_render_milestones_card($conn, array $project, array $opts = [])
            . '<button type="submit" class="ms-btn">Save deadline</button>'
            . '<span class="ms-hint">Leave empty to clear.</span></form>';
     } else {
-        $h .= '<p class="ms-deadline-line">📅 Deadline: <strong>' . (!empty($project['deadline']) ? date('d M Y', strtotime($project['deadline'])) : 'not set by your supervisor yet') . '</strong> <span class="ms-hint">(set by your supervisor/admin)</span></p>';
+        $h .= '<p class="ms-deadline-line"><i class="ti ti-calendar"></i> Deadline: <strong>' . (!empty($project['deadline']) ? date('d M Y', strtotime($project['deadline'])) : 'not set by your supervisor yet') . '</strong> <span class="ms-hint">(set by your supervisor/admin)</span></p>';
     }
 
     // Checklist
@@ -184,11 +184,11 @@ function mentra_render_milestones_card($conn, array $project, array $opts = [])
         foreach ($list as $m) {
             $done = (int)$m['is_done'] === 1;
             $dueState = milestone_due_state($m);
-            $dueColors = ['done' => '#34d399', 'overdue' => '#f87171', 'due_soon' => '#f59e0b', 'upcoming' => '#5bc8f5', 'none' => '#5a7fa8'];
+            $dueColors = ['done' => 'var(--st-ok)', 'overdue' => 'var(--st-danger)', 'due_soon' => 'var(--st-pending)', 'upcoming' => 'var(--st-progress)', 'none' => 'var(--text-faint)'];
             $h .= '<li class="ms-item' . ($done ? ' ms-item-done' : '') . '">'
                . '<div class="ms-item-main"><span class="ms-item-title">' . ($done ? '✓ ' : '') . htmlspecialchars($m['title']) . '</span>';
             if ($dueState === 'done' && !empty($m['completed_at'])) {
-                $h .= '<span class="ms-due" style="color:#34d399;">done ' . date('d M Y', strtotime($m['completed_at'])) . '</span>';
+                $h .= '<span class="ms-due" style="color:var(--st-ok);">done ' . date('d M Y', strtotime($m['completed_at'])) . '</span>';
             } elseif (!empty($m['due_date'])) {
                 $h .= '<span class="ms-due" style="color:' . $dueColors[$dueState] . ';">due ' . date('d M Y', strtotime($m['due_date'])) . '</span>';
             }

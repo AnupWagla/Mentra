@@ -54,6 +54,7 @@ $projects_result = mysqli_stmt_get_result($proj_stmt);
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <?php require_once __DIR__ . '/../includes/theme-head.php'; ?>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars($supervisor['full_name']); ?> - Supervisor Details</title>
     <link rel="stylesheet" href="admin.css">
@@ -112,7 +113,7 @@ $projects_result = mysqli_stmt_get_result($proj_stmt);
     <!-- Assigned Projects Table -->
     <h2 class="section-title">
         <span>Assigned Projects</span>
-        <span style="font-size: 14px; color: #7a9abf; font-weight: normal;">
+        <span style="font-size:14px;color:var(--text-muted);font-weight:normal;">
             Total: <?php echo mysqli_num_rows($projects_result); ?>
         </span>
     </h2>
@@ -135,13 +136,13 @@ $projects_result = mysqli_stmt_get_result($proj_stmt);
                         <td>
                             <strong><?php echo htmlspecialchars($proj['title']); ?></strong>
                             <?php if (!empty($proj['category'])): ?>
-                                <br><small style="color: #7a9abf;"><?php echo htmlspecialchars($proj['category']); ?></small>
+                                <br><small style="color:var(--text-muted);"><?php echo htmlspecialchars($proj['category']); ?></small>
                             <?php endif; ?>
                         </td>
                         <td>
                             <?php echo htmlspecialchars($proj['student_name']); ?>
                             <?php if (!empty($proj['student_roll'])): ?>
-                                <br><small style="color: #7a9abf;">Roll: <?php echo htmlspecialchars($proj['student_roll']); ?></small>
+                                <br><small style="color:var(--text-muted);">Roll: <?php echo htmlspecialchars($proj['student_roll']); ?></small>
                             <?php endif; ?>
                         </td>
                         <td>
@@ -159,7 +160,7 @@ $projects_result = mysqli_stmt_get_result($proj_stmt);
                 <?php endwhile; ?>
             <?php else: ?>
                 <tr>
-                    <td colspan="5" style="text-align: center; color: #7a9abf; padding: 30px;">
+                    <td colspan="5" style="text-align:center;color:var(--text-muted);padding:30px;">
                         No projects assigned to this supervisor yet.
                     </td>
                 </tr>

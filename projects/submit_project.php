@@ -7,11 +7,9 @@ $error = htmlspecialchars($_GET['error'] ?? '');
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <?php require_once __DIR__ . '/../includes/theme-head.php'; ?>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Submit Project – Mentra</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="submit_project.css">
 </head>
 <body>
@@ -22,6 +20,7 @@ $error = htmlspecialchars($_GET['error'] ?? '');
         <h2>Mentra</h2>
     </a>
     <div class="header-right">
+        <?php include __DIR__ . '/../includes/theme-toggle.php'; ?>
         <span class="user-name"><?php echo htmlspecialchars($_SESSION['name']); ?></span>
         <a href="../account/logout.php" class="logout-btn">Logout</a>
     </div>
@@ -31,7 +30,7 @@ $error = htmlspecialchars($_GET['error'] ?? '');
     <div class="form-card">
 
         <div class="form-header">
-            <div class="form-icon">📁</div>
+            <div class="form-icon"><i class="ti ti-folder"></i></div>
             <h1>Submit Project Proposal</h1>
             <p class="subtitle">Fill in all the details below to submit your project for review.</p>
         </div>
@@ -84,7 +83,7 @@ $error = htmlspecialchars($_GET['error'] ?? '');
                     <span class="optional-tag">Optional</span>
                 </label>
                 <div class="input-with-icon">
-                    <span class="input-icon">🔗</span>
+                    <span class="input-icon"><i class="ti ti-link"></i></span>
                     <input type="url" id="git_link" name="git_link"
                            placeholder="https://github.com/your-username/your-repo">
                 </div>
@@ -104,7 +103,7 @@ $error = htmlspecialchars($_GET['error'] ?? '');
                            accept=".pdf,.doc,.docx,.zip,.rar,.txt,.ppt,.pptx"
                            class="file-input" id="fileInput">
                     <div class="file-drop-content">
-                        <div class="file-icon">📎</div>
+                        <div class="file-icon"><i class="ti ti-paperclip"></i></div>
                         <p class="file-drop-text">Click to upload or drag & drop</p>
                         <p class="file-type-hint">PDF, DOC, DOCX, ZIP, PPT — max 10 MB</p>
                         <p class="file-chosen" id="fileChosen" style="display:none;"></p>
