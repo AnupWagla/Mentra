@@ -1,11 +1,5 @@
 <?php
-// ============================================================
-// Shared theme bootstrap (include FIRST inside <head>).
-// - Sets data-theme before first paint (stored pref or OS) — no flash
-// - Loads Inter font, Tabler icons, assets/theme.css, assets/theme.js
-// Path prefix is computed from the current page depth, so the same
-// include works from the project root and from role subfolders.
-// ============================================================
+
 $__theme_root = dirname(__DIR__);
 $__theme_script = realpath($_SERVER['SCRIPT_FILENAME'] ?? '');
 $__theme_rel = $__theme_script ? substr($__theme_script, strlen($__theme_root)) : '';

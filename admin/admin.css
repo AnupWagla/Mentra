@@ -1,11 +1,9 @@
-/* ── RESET ─────────────────────────────────────── */
 * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
 }
 
-/* ── BASE ──────────────────────────────────────── */
 body {
     font-family: var(--font-sans);
     background: var(--bg);
@@ -14,7 +12,6 @@ body {
     display: flex;
 }
 
-/* ── SIDEBAR ───────────────────────────────────── */
 .sidebar {
     width: 240px;
     min-height: 100vh;
@@ -124,14 +121,12 @@ body {
     color: var(--st-danger);
 }
 
-/* ── PAGE WRAPPER (main content area) ──────────── */
 .page-wrapper {
     flex: 1;
     margin-left: 240px;
     min-height: 100vh;
 }
 
-/* ── CONTAINER ─────────────────────────────────── */
 .container {
     width: min(1280px, calc(100% - 64px));
     margin: 48px auto;
@@ -162,7 +157,6 @@ body {
     text-align: center;
 }
 
-/* ── STAT CARDS ────────────────────────────────── */
 .stats {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -210,7 +204,6 @@ body {
     .stat-card strong { font-size: 40px; }
 }
 
-/* ── ADMIN LINKS ───────────────────────────────── */
 .admin-links {
     display: flex;
     gap: 16px;
@@ -240,7 +233,6 @@ body {
     border-color: var(--accent);
 }
 
-/* ── TABLE ─────────────────────────────────────── */
 .table-container {
     background: var(--acc-a05);
     border: 1px solid var(--border);
@@ -282,7 +274,6 @@ tbody tr:hover td {
     font-style: italic;
 }
 
-/* ── ASSIGN BUTTON ─────────────────────────────── */
 .assign-btn {
     display: inline-block;
     padding: 7px 14px;
@@ -300,7 +291,6 @@ tbody tr:hover td {
     border-color: var(--accent);
 }
 
-/* ── FORM CARD ─────────────────────────────────── */
 .form-card {
     background: var(--acc-a05);
     border: 1px solid var(--border);
@@ -412,7 +402,6 @@ button:hover,
     transform: translateY(-1px);
 }
 
-/* ── TOOLBAR & SEARCH ──────────────────────────── */
 .table-toolbar {
     display: flex;
     justify-content: space-between;
@@ -475,7 +464,6 @@ button:hover,
     background: var(--acc-a25);
 }
 
-/* ── ALERTS ────────────────────────────────────── */
 .alert-error {
     background: var(--danger-a12);
     border: 1px solid var(--danger-a40);
@@ -496,7 +484,6 @@ button:hover,
     font-size: 14px;
 }
 
-/* ── STATUS BADGES ─────────────────────────────── */
 .status-badge {
     display: inline-block;
     padding: 4px 10px;
@@ -517,7 +504,6 @@ button:hover,
     border: 1px solid var(--danger-a40);
 }
 
-/* ── ACTION LINKS ──────────────────────────────── */
 .actions-cell {
     display: flex;
     gap: 8px;
@@ -569,8 +555,6 @@ button:hover,
     background: var(--danger-a22);
 }
 
-
-/* ── DETAIL CARDS & SECTIONS ───────────────────── */
 .detail-card {
     background: var(--acc-a05);
     border: 1px solid var(--border);
@@ -681,7 +665,6 @@ button:hover,
     white-space: pre-wrap;
 }
 
-/* ── ADMIN ACCOUNT TOOLS ──────────────────────── */
 .ac-card { margin-bottom: 24px; }
 .ac-title { color: var(--text); font-size: 17px; margin-bottom: 8px; }
 .ac-hint { color: var(--text-muted); font-size: 13px; margin-bottom: 14px; line-height: 1.5; }
@@ -689,7 +672,6 @@ button:hover,
 .ac-form label { display: block; font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 7px; }
 .ac-card .ac-btn { width: auto; margin-top: 4px; padding: 10px 20px; font-size: 13px; }
 
-/* ── ADMIN DASHBOARD (lively) ──────────────────── */
 .adm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 22px; }
 .adm-card { background: var(--ov-a02); border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 22px; }
 .adm-card h3 { color: var(--text); font-size: 17px; margin-bottom: 16px; }
@@ -719,11 +701,9 @@ button:hover,
 .adm-feed-date { color: var(--text-muted); font-size: 12px; white-space: nowrap; }
 @media (max-width: 950px) { .adm-grid { grid-template-columns: 1fr; } }
 
-/* ── NOTIFICATIONS BELL (Phase 3) ──────────────── */
 .notif-bell { color: var(--text); text-decoration: none; font-size: 14px; white-space: nowrap; }
 .notif-badge { display: inline-block; min-width: 20px; padding: 1px 6px; border-radius: 20px; background: var(--st-danger); color: var(--text); font-size: 11px; font-weight: 700; text-align: center; margin-left: 4px; vertical-align: top; }
 
-/* ── MILESTONES & PROGRESS (Phase 1) ───────────── */
 .ms-card { background: var(--ov-a02); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 24px; }
 .ms-badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; border: 1px solid; white-space: nowrap; }
 .ms-bar { height: 8px; background: var(--acc-a12); border-radius: 6px; overflow: hidden; }
@@ -778,7 +758,6 @@ button:hover,
 .wl-label { display: block; font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.4px; }
 .mt-respond-form { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 
-/* ── GITHUB HEARTBEAT (Level 1) ────────────────── */
 .gh-card {
     background: var(--ov-a02);
     border: 1px solid var(--border);
@@ -818,7 +797,6 @@ button:hover,
 .gh-alert-err { background: var(--danger-a12); border: 1px solid var(--danger-a40); color: var(--st-danger); }
 @media (max-width: 700px) { .gh-stats { grid-template-columns: repeat(2,1fr); } }
 
-/* ── RESPONSIVE ────────────────────────────────── */
 @media (max-width: 900px) {
     .sidebar {
         width: 200px;

@@ -1,12 +1,9 @@
-/* ===== Base ===== */
 *, *::before, *::after {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
 
-/* Theme tokens (colors, surfaces, fonts) now live in assets/theme.css.
-   This landing stylesheet only adds its local transition token. */
 :root {
     --transition: 0.25s ease;
 }
@@ -26,7 +23,6 @@ body {
 img { display: block; max-width: 100%; }
 a { color: inherit; text-decoration: none; }
 
-/* ===== Navbar ===== */
 .navbar {
     position: sticky;
     top: 0;
@@ -74,7 +70,6 @@ a { color: inherit; text-decoration: none; }
 
 .nav-actions { display: flex; align-items: center; gap: 12px; }
 
-/* ===== Buttons ===== */
 .btn {
     display: inline-flex;
     align-items: center;
@@ -110,7 +105,6 @@ a { color: inherit; text-decoration: none; }
 }
 .btn-outline:hover { border-color: var(--accent); color: var(--accent); background: var(--acc-a06); }
 
-/* ===== Hero ===== */
 .hero { padding: 96px 24px 72px; }
 .hero-inner { max-width: 860px; margin: 0 auto; text-align: center; }
 .eyebrow {
@@ -159,7 +153,6 @@ a { color: inherit; text-decoration: none; }
 .hero-meta span { display: inline-flex; align-items: center; gap: 8px; }
 .hero-meta i { color: var(--accent); font-size: 1.05rem; }
 
-/* ===== Features ===== */
 .features { padding: 72px 24px 88px; }
 .section-head { max-width: 640px; margin: 0 auto 52px; text-align: center; }
 .section-head h2 {
@@ -206,7 +199,6 @@ a { color: inherit; text-decoration: none; }
 .feature-card h3 { font-size: 1.5rem; font-weight: 600; color: var(--text); margin-bottom: 10px; }
 .feature-card p { font-size: 1.12rem; color: var(--text-muted); line-height: 1.75; }
 
-/* ===== CTA band ===== */
 .cta-band { padding: 32px 24px 96px; }
 .cta-inner {
     max-width: 1120px;
@@ -256,7 +248,6 @@ a { color: inherit; text-decoration: none; }
 .cta-card-arrow { margin-left: auto; color: var(--accent); font-size: 1.25rem; transition: transform var(--transition); }
 .cta-card:hover .cta-card-arrow { transform: translateX(4px); }
 
-/* ===== Footer ===== */
 .site-footer {
     border-top: 1px solid var(--border);
     padding: 28px 24px;
@@ -270,7 +261,6 @@ a { color: inherit; text-decoration: none; }
 .footer-logo { width: 28px; height: 28px; object-fit: contain; }
 .footer-copy { font-size: 1rem; color: var(--text-muted); }
 
-/* ===== Responsive ===== */
 @media (max-width: 960px) {
     .cta-inner { grid-template-columns: 1fr; padding: 40px 28px; gap: 32px; }
     .cta-copy p { max-width: none; }

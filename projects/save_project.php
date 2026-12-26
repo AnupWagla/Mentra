@@ -15,7 +15,6 @@ $description = trim($_POST["description"] ?? "");
 $git_link    = trim($_POST["git_link"]    ?? "");
 $deadline    = trim($_POST["deadline"]    ?? "");
 
-// Deadline is set by supervisor/admin only — ignore any student-sent value
 if (($_SESSION['role'] ?? '') === 'student') {
     $deadline = '';
 }
@@ -25,13 +24,11 @@ if ($title === "" || $category === "" || $description === "") {
     exit();
 }
 
-// Validate git link format if provided
 if ($git_link !== "" && !filter_var($git_link, FILTER_VALIDATE_URL)) {
     header("Location: submit_project.php?error=" . urlencode("Please enter a valid URL for the repository link."));
     exit();
 }
 
-// Validate deadline format if provided (YYYY-MM-DD); empty = no deadline
 $deadline_value = null;
 if ($deadline !== "") {
     $dt = DateTimeImmutable::createFromFormat('Y-m-d', $deadline);
@@ -42,7 +39,6 @@ if ($deadline !== "") {
     $deadline_value = $deadline;
 }
 
-// Handle file upload (optional)
 $file_name = null;
 if (isset($_FILES['project_file']) && $_FILES['project_file']['error'] === UPLOAD_ERR_OK) {
     $upload_dir  = __DIR__ . "/../uploads/projects/";
@@ -55,13 +51,12 @@ if (isset($_FILES['project_file']) && $_FILES['project_file']['error'] === UPLOA
         exit();
     }
 
-    $max_size = 10 * 1024 * 1024; // 10 MB
+    $max_size = 10 * 1024 * 1024;
     if ($_FILES['project_file']['size'] > $max_size) {
         header("Location: submit_project.php?error=" . urlencode("File is too large. Maximum size is 10 MB."));
         exit();
     }
 
-    // Unique safe filename
     $file_name = time() . "_" . $student_id . "_" . preg_replace('/[^a-zA-Z0-9._-]/', '_', $original);
     if (!move_uploaded_file($_FILES['project_file']['tmp_name'], $upload_dir . $file_name)) {
         header("Location: submit_project.php?error=" . urlencode("File upload failed. Please try again."));
@@ -69,8 +64,6 @@ if (isset($_FILES['project_file']) && $_FILES['project_file']['error'] === UPLOA
     }
 }
 
-// Insert project (deadline column only used when the milestones
-// migration has been run — older DBs keep working without it)
 $has_deadline_col = false;
 $col_check = mysqli_query($conn, "SHOW COLUMNS FROM projects LIKE 'deadline'");
 if ($col_check && mysqli_num_rows($col_check) > 0) {
@@ -103,7 +96,6 @@ if (!mysqli_stmt_execute($stmt)) {
 $project_id = mysqli_insert_id($conn);
 mysqli_stmt_close($stmt);
 
-// Insert first version (version 1)
 $ver_sql  = "INSERT INTO project_versions (project_id, version_number, description, file_name, git_link, status)
              VALUES (?, 1, ?, ?, ?, 'Submitted')";
 $ver_stmt = mysqli_prepare($conn, $ver_sql);
@@ -119,7 +111,6 @@ if (!mysqli_stmt_execute($ver_stmt)) {
 }
 mysqli_stmt_close($ver_stmt);
 
-// Notify admins about the new submission (Phase 3)
 notify_admins($conn, $project_id,
     "📁 New project submitted: “{$title}” by " . ($_SESSION['name'] ?? 'a student'), 'new_project');
 

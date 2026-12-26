@@ -1,8 +1,3 @@
-/* ============================================================
-   Mentra theme tokens & base components (Phase 1: design refresh)
-   Light = white/blue daylight theme. Dark = black/charcoal + amber.
-   Loaded on every page via includes/theme-head.php (first stylesheet).
-   ============================================================ */
 :root {
     color-scheme: light;
     --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
@@ -319,7 +314,6 @@
     --revision-a35: rgba(242,153,74,0.35);    }
 }
 
-/* Sidebar scope: text that is dark-on-light elsewhere stays light on navy/black */
 .sidebar {
     --text: var(--sidebar-text);
     --text-muted: var(--sidebar-muted);
@@ -329,14 +323,12 @@
     --surface: var(--sidebar);
 }
 
-/* Visible keyboard focus in both themes */
 :focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
 }
 ::selection { background: var(--accent-soft); }
 
-/* ---- Theme toggle ---- */
 .theme-toggle {
     display: inline-flex; align-items: center; gap: 7px;
     background: var(--surface);
@@ -360,11 +352,10 @@
     border-color: var(--sidebar-border);
 }
 .sidebar .theme-toggle:hover { color: var(--accent-on-sidebar); border-color: var(--accent-on-sidebar); }
-/* Standalone corner placement (login/register pages) */
+
 .theme-corner { position: fixed; top: 16px; right: 16px; z-index: 200; }
 @media (max-width: 640px) { .theme-toggle .tt-label { display: none; } }
 
-/* ---- Print: always light, no sidebar/toggle ---- */
 @media print {
     :root {
         color-scheme: light;

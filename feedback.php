@@ -3,8 +3,6 @@
 require_once __DIR__ . "/supervisor/supervisor_check.php";
 require_once __DIR__ . "/db.php";
 require_once __DIR__ . "/backend/notifications.php";
-/** @var mysqli $conn */
-
 
 if (!isset($_GET['id'])) {
 
@@ -13,14 +11,8 @@ if (!isset($_GET['id'])) {
 
 }
 
-
 $project_id    = intval($_GET['id']);
 $supervisor_id = $_SESSION['user_id'];
-
-
-/*
-    Get project — only if this supervisor is assigned to it
-*/
 
 $sql = "SELECT p.*
         FROM projects p
@@ -28,7 +20,6 @@ $sql = "SELECT p.*
             ON sa.project_id = p.id
             AND sa.supervisor_id = ?
         WHERE p.id = ?";
-
 
 $stmt = mysqli_prepare($conn, $sql);
 
@@ -43,13 +34,11 @@ mysqli_stmt_execute($stmt);
 
 $result = mysqli_stmt_get_result($stmt);
 
-
 if (mysqli_num_rows($result) !== 1) {
 
     die("Access denied or project not found.");
 
 }
-
 
 $project = mysqli_fetch_assoc($result);
 
@@ -77,9 +66,7 @@ mysqli_stmt_close($stmt);
 
 </head>
 
-
 <body>
-
 
 <header class="header">
     <a href="supervisor/dashboard.php" class="logo">Mentra</a>
@@ -92,7 +79,6 @@ mysqli_stmt_close($stmt);
     </div>
 </header>
 
-
 <main class="container">
 
     <a href="supervisor/view_project.php?id=<?php echo $project_id; ?>" class="back-btn">← Back to Project</a>
@@ -103,7 +89,6 @@ mysqli_stmt_close($stmt);
             Review Project
         </h1>
 
-
         <h2>
             <?php
             echo htmlspecialchars(
@@ -111,7 +96,6 @@ mysqli_stmt_close($stmt);
             );
             ?>
         </h2>
-
 
         <p>
             <?php
@@ -125,13 +109,11 @@ mysqli_stmt_close($stmt);
 
     </section>
 
-
     <section class="card">
 
         <h2>
             Submit Feedback
         </h2>
-
 
         <form
             action="backend/save_feedback.php"
@@ -146,11 +128,9 @@ mysqli_stmt_close($stmt);
                 ?>"
             >
 
-
             <label for="feedback">
                 Feedback
             </label>
-
 
             <textarea
                 id="feedback"
@@ -160,11 +140,9 @@ mysqli_stmt_close($stmt);
                 required
             ></textarea>
 
-
             <label for="status">
                 Project Status
             </label>
-
 
             <select
                 name="status"
@@ -189,7 +167,6 @@ mysqli_stmt_close($stmt);
                 </option>
 
             </select>
-
 
             <button type="submit">
                 Submit Feedback

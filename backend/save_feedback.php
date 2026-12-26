@@ -3,8 +3,6 @@
 require_once __DIR__ . '/../supervisor/supervisor_check.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/notifications.php';
-/** @var mysqli $conn */
-
 
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
 
@@ -13,13 +11,11 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
 
 }
 
-
 $project_id = intval($_POST['project_id']);
 $feedback = trim($_POST['feedback']);
 $status = $_POST['status'];
 
 $supervisor_id = $_SESSION['user_id'];
-
 
 $allowed_status = [
     "Under Review",
@@ -28,13 +24,11 @@ $allowed_status = [
     "Rejected"
 ];
 
-
 if (!in_array($status, $allowed_status)) {
 
     die("Invalid status.");
 
 }
-
 
 if (empty($feedback)) {
 
@@ -42,15 +36,9 @@ if (empty($feedback)) {
 
 }
 
-
-/*
-    Insert feedback
-*/
-
 $sql = "INSERT INTO feedback
         (project_id, supervisor_id, feedback, status)
         VALUES (?, ?, ?, ?)";
-
 
 $stmt = mysqli_prepare($conn, $sql);
 
@@ -63,7 +51,6 @@ mysqli_stmt_bind_param(
     $status
 );
 
-
 if (!mysqli_stmt_execute($stmt)) {
 
     die(
@@ -75,15 +62,9 @@ if (!mysqli_stmt_execute($stmt)) {
 
 mysqli_stmt_close($stmt);
 
-
-/*
-    Update project status
-*/
-
 $update_sql = "UPDATE projects
                SET status = ?
                WHERE id = ?";
-
 
 $update_stmt = mysqli_prepare(
     $conn,
@@ -101,7 +82,6 @@ mysqli_stmt_execute($update_stmt);
 
 mysqli_stmt_close($update_stmt);
 
-// Notify the student about the new feedback (Phase 3)
 $ns = mysqli_prepare($conn, "SELECT title, student_id FROM projects WHERE id = ?");
 if ($ns) {
     mysqli_stmt_bind_param($ns, "i", $project_id);
@@ -113,7 +93,6 @@ if ($ns) {
             "💬 New feedback on “{$proj['title']}”: {$status}", 'feedback');
     }
 }
-
 
 header(
     "Location: ../supervisor/view_project.php?id=" .

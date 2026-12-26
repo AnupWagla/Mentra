@@ -2,7 +2,6 @@
 require_once "../backend/admin_check.php";
 require_once "../db.php";
 require_once "../backend/admin_account.php";
-/** @var mysqli $conn */
 
 if (!isset($_GET['id']) || intval($_GET['id']) <= 0) {
     header("Location: supervisors.php");
@@ -11,7 +10,6 @@ if (!isset($_GET['id']) || intval($_GET['id']) <= 0) {
 
 $supervisor_id = intval($_GET['id']);
 
-// Fetch supervisor details
 $sql = "SELECT id, full_name, email, phone, department, is_active, created_at
         FROM users
         WHERE id = ? AND role = 'supervisor'";
@@ -32,7 +30,6 @@ if (!$supervisor) {
     exit();
 }
 
-// Fetch assigned projects
 $proj_sql = "SELECT p.id, p.title, p.category, p.status, p.created_at,
                     u.full_name AS student_name, u.email AS student_email, u.roll_number AS student_roll
              FROM supervisor_assignments sa
@@ -71,7 +68,6 @@ $projects_result = mysqli_stmt_get_result($proj_stmt);
 
     <?php echo mentra_admin_account_flash(); ?>
 
-    <!-- Supervisor Info Card -->
     <div class="detail-card">
         <div class="detail-grid">
             <div class="detail-item">
@@ -107,10 +103,8 @@ $projects_result = mysqli_stmt_get_result($proj_stmt);
         </div>
     </div>
 
-    <!-- Account tools: change email / reset password (admin only) -->
     <?php echo mentra_render_admin_account_card(array_merge($supervisor, ['role' => 'supervisor'])); ?>
 
-    <!-- Assigned Projects Table -->
     <h2 class="section-title">
         <span>Assigned Projects</span>
         <span style="font-size:14px;color:var(--text-muted);font-weight:normal;">

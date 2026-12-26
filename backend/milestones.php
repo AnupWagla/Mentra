@@ -1,13 +1,5 @@
 <?php
-// ============================================================
-// Milestones + deadline + progress (Phase 1).
-// Progress % is always computed from the milestones table
-// (done / total) — single source of truth, nothing to drift.
-// See database/migration_milestones.sql (run once).
-// Functions-only file: safe to include from any page / CLI.
-// ============================================================
 
-/** Has the milestones migration been run? (cached per-request) */
 function milestones_tables_ready($conn)
 {
     static $ready = null;
@@ -41,7 +33,6 @@ function milestones_tables_ready($conn)
     return $ready;
 }
 
-/** Permission matrix (same pattern as GitHub sync). */
 function milestone_can_manage($conn, array $project, $role, $user_id)
 {
     if ($role === 'admin') {
@@ -66,7 +57,6 @@ function milestone_can_manage($conn, array $project, $role, $user_id)
     return false;
 }
 
-/** Only supervisor (assigned) or admin may set/change a project's deadline. */
 function milestone_can_set_deadline($conn, array $project, $role, $user_id)
 {
     if ($role === 'student') {
@@ -83,7 +73,6 @@ function milestone_can_delete(array $project, $role, $user_id)
     return $role === 'student' && (int)($project['student_id'] ?? 0) === (int)$user_id;
 }
 
-/** All milestones of a project, pending first then oldest first. */
 function milestones_list($conn, $project_id)
 {
     if (!milestones_tables_ready($conn)) {
@@ -103,10 +92,6 @@ function milestones_list($conn, $project_id)
     return $rows;
 }
 
-/**
- * Progress summary: done/total/percent + next upcoming due date.
- * Percent is 0 when there are no milestones.
- */
 function milestones_progress($conn, $project_id)
 {
     $empty = ['done' => 0, 'total' => 0, 'percent' => 0, 'next_due_date' => null];
@@ -141,10 +126,6 @@ function milestones_progress($conn, $project_id)
     ];
 }
 
-/**
- * Deadline health for a project row. $percent = milestones progress (0-100).
- * Returns ['state' => done|overdue|due_soon|upcoming|none, 'label' => ..., 'days' => ?int]
- */
 function milestone_deadline_status(array $project, $percent, $today = null)
 {
     $today = $today ?: gmdate('Y-m-d');
@@ -172,7 +153,6 @@ function milestone_deadline_status(array $project, $percent, $today = null)
     return ['state' => 'upcoming', 'label' => 'Deadline: ' . $pretty, 'days' => $days];
 }
 
-/** Per-milestone due chip state: overdue|due_soon|upcoming|done|none */
 function milestone_due_state(array $milestone, $today = null)
 {
     if ((int)($milestone['is_done'] ?? 0) === 1) {
@@ -188,11 +168,6 @@ function milestone_due_state(array $milestone, $today = null)
     return 'upcoming';
 }
 
-/**
- * Cumulative progress % per day for the last $days days (the "line going up").
- * Completions before the window count as the starting level.
- * Returns ['series' => ['Y-m-d' => float pct], 'completions' => ['Y-m-d' => count]]
- */
 function milestones_progress_series($conn, $project_id, $days = 30)
 {
     $days = max(1, (int)$days);
@@ -250,7 +225,6 @@ function milestones_progress_series($conn, $project_id, $days = 30)
     return $result;
 }
 
-/** Validate a YYYY-MM-DD date string. Returns the string or null when empty/invalid. */
 function milestone_valid_date($value)
 {
     $value = trim((string)$value);

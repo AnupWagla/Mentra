@@ -1,17 +1,5 @@
 <?php
-// ============================================================
-// Notifications — SIMPLE version (Phase 3).
-// How it works: one row in the `notifications` DB table per
-// notification. Something happens (feedback, revision, deadline…)
-// -> PHP inserts a row for the right user. The 🔔 bell shows the
-// count of unread rows. Opening notifications.php lists them;
-// "Mark all as read" sets is_read = 1. No email, no real-time
-// push — new notifications appear when the page reloads.
-// See database/migration_notifications.sql (run once).
-// Functions-only file: safe to include from any page / CLI.
-// ============================================================
 
-/** Has the notifications migration been run? (cached per-request) */
 function notifications_tables_ready($conn)
 {
     static $ready = null;
@@ -30,7 +18,6 @@ function notifications_tables_ready($conn)
     return $ready = $row && (int)$row[0] > 0;
 }
 
-/** Insert one notification for one user. Returns true on success. */
 function notify_user($conn, $user_id, $project_id, $message, $type = 'general')
 {
     if (!notifications_tables_ready($conn) || (int)$user_id <= 0 || trim((string)$message) === '') {
@@ -49,7 +36,6 @@ function notify_user($conn, $user_id, $project_id, $message, $type = 'general')
     return $ok;
 }
 
-/** Notify all supervisors assigned to a project. */
 function notify_supervisors_of_project($conn, $project_id, $message, $type = 'general')
 {
     if (!notifications_tables_ready($conn)) {
@@ -79,7 +65,6 @@ function notify_supervisors_of_project($conn, $project_id, $message, $type = 'ge
     return $sent;
 }
 
-/** Notify the student who owns a project. */
 function notify_project_student($conn, $project_id, $message, $type = 'general')
 {
     if (!notifications_tables_ready($conn)) {
@@ -100,7 +85,6 @@ function notify_project_student($conn, $project_id, $message, $type = 'general')
     return notify_user($conn, (int)$row['student_id'], $pid, $message, $type);
 }
 
-/** Notify every admin user (e.g. new project submitted). */
 function notify_admins($conn, $project_id, $message, $type = 'general')
 {
     if (!notifications_tables_ready($conn)) {
@@ -119,11 +103,6 @@ function notify_admins($conn, $project_id, $message, $type = 'general')
     return $sent;
 }
 
-/**
- * Like notify_user, but at most one per user+project+type per day.
- * Used for repeat warnings (GitHub flatline, deadline) so opening
- * the dashboard 20 times does not create 20 notifications.
- */
 function notify_once_per_day($conn, $user_id, $project_id, $type, $message)
 {
     if (!notifications_tables_ready($conn)) {
@@ -203,7 +182,6 @@ function notifications_mark_all_read($conn, $user_id)
     return $ok;
 }
 
-/** 🔔 bell link with unread-count badge. Path assumes page is one folder deep (../notifications.php). */
 function mentra_notification_bell($conn, $user_id)
 {
     $count = notifications_unread_count($conn, $user_id);

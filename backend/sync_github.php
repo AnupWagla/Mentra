@@ -1,11 +1,5 @@
 <?php
-// ============================================================
-// Sync GitHub endpoint (POST). Permission-checked:
-//   student    -> own projects only
-//   supervisor -> projects assigned to them only
-//   admin      -> any project
-// Redirects back to the originating page with ?gh_status=&gh_msg=
-// ============================================================
+
 session_start();
 
 if (!isset($_SESSION['user_id'])) {
@@ -44,7 +38,6 @@ if ($project_id <= 0) {
     $redirect('err', 'Invalid project.');
 }
 
-// Load project
 $stmt = mysqli_prepare($conn, "SELECT * FROM projects WHERE id = ?");
 mysqli_stmt_bind_param($stmt, 'i', $project_id);
 mysqli_stmt_execute($stmt);
@@ -58,7 +51,6 @@ if (empty($project['git_link'])) {
     $redirect('err', 'This project has no GitHub link to sync.');
 }
 
-// Permission check by role
 $role = $_SESSION['role'] ?? '';
 $allowed = false;
 if ($role === 'admin') {

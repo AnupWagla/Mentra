@@ -1,6 +1,3 @@
-/* Mentra theme toggle: Light / Dark / System cycle, persisted in localStorage.
-   Applies instantly (no reload) by switching data-theme on <html>.
-   The inline bootstrap in includes/theme-head.php sets the initial value pre-paint. */
 (function () {
     function pref() {
         try { return localStorage.getItem("mentra-theme") || "system"; }

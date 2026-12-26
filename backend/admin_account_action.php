@@ -1,10 +1,5 @@
 <?php
-// ============================================================
-// Admin account endpoint (POST) — admin only:
-//   action=change_email    target_user_id, new_email
-//   action=change_password target_user_id, new_password, confirm_password
-// Redirects back to the target's detail page with ?ac_status=&ac_msg=
-// ============================================================
+
 session_start();
 
 if (!isset($_SESSION['user_id'])) {
@@ -26,7 +21,6 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 $action = $_POST['action'] ?? '';
 $target_id = intval($_POST['target_user_id'] ?? 0);
 
-// Load target user (role decides which detail page to return to)
 $target = null;
 if ($target_id > 0) {
     $stmt = mysqli_prepare($conn, "SELECT id, full_name, email, role FROM users WHERE id = ?");
@@ -61,7 +55,7 @@ if ($action === 'change_email') {
     if (strtolower($new_email) === strtolower($target['email'])) {
         $redirect('err', 'That is already the current email address.');
     }
-    // Uniqueness (excluding this user)
+
     $stmt = mysqli_prepare($conn, "SELECT id FROM users WHERE email = ? AND id <> ?");
     mysqli_stmt_bind_param($stmt, 'si', $new_email, $target_id);
     mysqli_stmt_execute($stmt);

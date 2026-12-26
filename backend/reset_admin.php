@@ -1,7 +1,5 @@
 <?php
-// CLI-only helper: reset an admin password.
-// Usage: MENTRA_ADMIN_PASSWORD="NewStrongPass" php backend/reset_admin.php [email]
-// (No password is stored in this file.)
+
 if (php_sapi_name() !== 'cli') {
     http_response_code(404);
     exit();

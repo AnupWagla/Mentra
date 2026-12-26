@@ -1,7 +1,6 @@
 <?php
 require_once "admin_check.php";
 require_once "db.php";
-/** @var mysqli $conn */
 
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     header("Location: ../admin/supervisors.php");
@@ -15,31 +14,26 @@ $department = trim($_POST['department'] ?? '');
 $password = $_POST['password'] ?? '';
 $confirm_password = $_POST['confirm_password'] ?? '';
 
-// Validate required fields
 if ($full_name === '' || $email === '' || $department === '' || $password === '' || $confirm_password === '') {
     header("Location: ../admin/create_supervisor.php?error=empty");
     exit();
 }
 
-// Validate email format
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
     header("Location: ../admin/create_supervisor.php?error=invalid_email");
     exit();
 }
 
-// Validate password length
 if (strlen($password) < 8) {
     header("Location: ../admin/create_supervisor.php?error=length");
     exit();
 }
 
-// Validate passwords match
 if ($password !== $confirm_password) {
     header("Location: ../admin/create_supervisor.php?error=mismatch");
     exit();
 }
 
-// Check email not already taken
 $sql = "SELECT id FROM users WHERE email = ?";
 $stmt = mysqli_prepare($conn, $sql);
 if (!$stmt) {
@@ -56,10 +50,8 @@ if (mysqli_num_rows($res) > 0) {
 }
 mysqli_stmt_close($stmt);
 
-// Hash password
 $hashed_password = password_hash($password, PASSWORD_DEFAULT);
 
-// Insert supervisor
 $sql = "INSERT INTO users (full_name, email, phone, department, password, role, is_active)
         VALUES (?, ?, ?, ?, ?, 'supervisor', 1)";
 $stmt = mysqli_prepare($conn, $sql);

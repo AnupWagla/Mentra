@@ -13,7 +13,6 @@ if ($_SESSION['role'] !== 'student') {
 
 $user_id = $_SESSION['user_id'];
 
-// Get student profile + assigned supervisor (via project assignment)
 $student_sql = "SELECT u.*, sv.full_name AS supervisor_name, sv.email AS supervisor_email, sv.phone AS supervisor_phone
                 FROM users u
                 LEFT JOIN projects p ON p.student_id = u.id
@@ -27,7 +26,6 @@ mysqli_stmt_execute($stmt);
 $student = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
 mysqli_stmt_close($stmt);
 
-// Get all projects
 $proj_stmt = mysqli_prepare($conn, "SELECT * FROM projects WHERE student_id = ? ORDER BY created_at DESC");
 mysqli_stmt_bind_param($proj_stmt, "i", $user_id);
 mysqli_stmt_execute($proj_stmt);
@@ -35,7 +33,6 @@ $projects_result = mysqli_stmt_get_result($proj_stmt);
 $projects = mysqli_fetch_all($projects_result, MYSQLI_ASSOC);
 mysqli_stmt_close($proj_stmt);
 
-// Stats
 $total_projects    = count($projects);
 $approved          = count(array_filter($projects, fn($p) => $p['status'] === 'Approved'));
 $pending_review    = count(array_filter($projects, fn($p) => in_array($p['status'], ['Submitted', 'Under Review'])));
@@ -75,7 +72,6 @@ $revision_required = count(array_filter($projects, fn($p) => in_array($p['status
     <?php echo mentra_github_flash(); ?>
     <?php echo mentra_milestone_flash(); ?>
 
-    <!-- Stats -->
     <div class="stats">
         <div class="stat-card">
             <div class="stat-num"><?= $total_projects ?></div>
@@ -95,7 +91,6 @@ $revision_required = count(array_filter($projects, fn($p) => in_array($p['status
         </div>
     </div>
 
-    <!-- My Supervisor -->
     <div class="section-card">
         <h2 class="section-heading">My Supervisor</h2>
         <?php if ($student['supervisor_name']): ?>
@@ -120,7 +115,6 @@ $revision_required = count(array_filter($projects, fn($p) => in_array($p['status
         <?php endif; ?>
     </div>
 
-    <!-- My Projects -->
     <div class="section-card">
         <h2 class="section-heading">My Projects</h2>
 
@@ -130,7 +124,7 @@ $revision_required = count(array_filter($projects, fn($p) => in_array($p['status
             <?php foreach ($projects as $project): ?>
 
                 <?php
-                // Get versions count + latest feedback for this project
+
                 $v_stmt = mysqli_prepare($conn, "SELECT COUNT(*) AS cnt FROM project_versions WHERE project_id = ?");
                 mysqli_stmt_bind_param($v_stmt, "i", $project['id']);
                 mysqli_stmt_execute($v_stmt);
@@ -171,7 +165,7 @@ $revision_required = count(array_filter($projects, fn($p) => in_array($p['status
                     ]); ?>
 
                     <?php
-                    // Deadline warning once per day while overdue/due soon (Phase 3)
+
                     $ms_prog_live = milestones_progress($conn, (int)$project['id']);
                     $dl_status = milestone_deadline_status($project, $ms_prog_live['percent']);
                     if (in_array($dl_status['state'], ['overdue', 'due_soon'], true)) {

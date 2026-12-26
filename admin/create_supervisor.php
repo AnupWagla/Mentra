@@ -1,7 +1,7 @@
 <?php
 require_once "../backend/admin_check.php";
 require_once "../db.php";
-/** @var mysqli $conn */
+
 ?>
 <!DOCTYPE html>
 <html lang="en">

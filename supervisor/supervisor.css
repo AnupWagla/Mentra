@@ -1,4 +1,3 @@
-/* ── RESET & BASE ─────────────────── */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
@@ -8,7 +7,6 @@ body {
     min-height: 100vh;
 }
 
-/* ── HEADER ──────────────────────── */
 .header {
     height: 64px;
     background: var(--navbar);
@@ -26,12 +24,10 @@ body {
 .nav-link:hover { color: var(--accent); }
 .header h2 { font-size: 22px; font-weight: 700; color: var(--text); margin: 0; }
 
-/* ── CONTAINER ───────────────────── */
 .container { width: 90%; max-width: 1200px; margin: 36px auto; }
 .page-title { font-size: 26px; color: var(--text); margin-bottom: 6px; }
 .subtitle { color: var(--text-muted); font-size: 14px; margin-bottom: 28px; }
 
-/* ── STATS ───────────────────────── */
 .stats {
     display: grid; grid-template-columns: repeat(4,1fr);
     gap: 14px; margin-bottom: 28px;
@@ -46,7 +42,6 @@ body {
 .stat-num { font-size: 32px; font-weight: 700; color: var(--accent); }
 .stat-label { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
 
-/* ── SECTION CARD ────────────────── */
 .section-card {
     background: var(--acc-a05);
     border: 1px solid var(--border);
@@ -56,7 +51,6 @@ body {
 .section-heading { font-size: 18px; color: var(--text); margin-bottom: 18px; }
 .empty-msg { color: var(--text-muted); font-size: 14px; }
 
-/* ── TABLE ───────────────────────── */
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: 13px 16px; text-align: left; font-size: 14px; border-bottom: 1px solid var(--border); }
@@ -67,7 +61,6 @@ tbody tr:hover td { background: var(--acc-a04); }
 .student-name { font-weight: 600; color: var(--text); font-size: 14px; }
 .student-email { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
 
-/* ── STATUS BADGES ───────────────── */
 .status-badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; white-space: nowrap; }
 .status-submitted { background: var(--st-pending-bg); color: var(--st-pending); border: 1px solid var(--pending-a35); }
 .status-under-review { background: var(--st-progress-bg); color: var(--st-progress); border: 1px solid var(--st-progress-a35); }
@@ -75,7 +68,6 @@ tbody tr:hover td { background: var(--acc-a04); }
 .status-approved         { background: var(--ok-a15); color: var(--st-ok); border: 1px solid var(--ok-a35); }
 .status-rejected         { background: var(--danger-a15);  color: var(--st-danger); border: 1px solid var(--danger-a35); }
 
-/* ── REVIEW BUTTON ───────────────── */
 .btn-review {
     display: inline-block; padding: 7px 14px;
     background: var(--acc-a12);
@@ -85,7 +77,6 @@ tbody tr:hover td { background: var(--acc-a04); }
 }
 .btn-review:hover { background: var(--acc-a25); }
 
-/* ── VIEW PROJECT PAGE ───────────── */
 .card {
     background: var(--acc-a05);
     border: 1px solid var(--border);
@@ -135,12 +126,10 @@ tbody tr:hover td { background: var(--acc-a04); }
 .container a[href*="dashboard"] { display: inline-block; margin-bottom: 20px; color: var(--accent); text-decoration: none; font-size: 14px; }
 .container a[href*="dashboard"]:hover { text-decoration: underline; }
 
-/* ── NOTIFICATIONS BELL (Phase 3) ── */
 .notif-bell { color: var(--text); text-decoration: none; font-size: 14px; white-space: nowrap; margin-right: 14px; }
 .notif-bell:hover { color: var(--accent); }
 .notif-badge { display: inline-block; min-width: 20px; padding: 1px 6px; border-radius: 20px; background: var(--st-danger); color: var(--text); font-size: 11px; font-weight: 700; text-align: center; margin-left: 4px; vertical-align: top; }
 
-/* ── MILESTONES & PROGRESS (Phase 1) ── */
 .ms-card { background: var(--acc-a05); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 22px; }
 .ms-badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; border: 1px solid; white-space: nowrap; }
 .ms-bar { height: 8px; background: var(--acc-a12); border-radius: 6px; overflow: hidden; }
@@ -195,7 +184,6 @@ tbody tr:hover td { background: var(--acc-a04); }
 .wl-label { display: block; font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.4px; }
 .mt-respond-form { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 
-/* ── GITHUB HEARTBEAT (Level 1) ──── */
 .gh-card {
     background: var(--acc-a05);
     border: 1px solid var(--border);
@@ -235,7 +223,6 @@ tbody tr:hover td { background: var(--acc-a04); }
 .gh-alert-ok { background: var(--ok-a12); border: 1px solid var(--ok-a40); color: var(--st-ok); }
 .gh-alert-err { background: var(--danger-a12); border: 1px solid var(--danger-a40); color: var(--st-danger); }
 
-/* ── ASSIGNED STUDENT CARDS (full, no scroll table) ── */
 .sv-toolbar { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 18px; }
 .sv-filter { display: flex; gap: 8px; flex-wrap: wrap; }
 .sv-filter a { padding: 7px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; color: var(--text-muted); border: 1px solid var(--border); text-decoration: none; transition: 0.2s; }
@@ -284,7 +271,6 @@ tbody tr:hover td { background: var(--acc-a04); }
 .sv-mail { padding: 7px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; color: var(--text-muted); border: 1px solid var(--border); text-decoration: none; }
 .sv-mail:hover { color: var(--accent); }
 
-/* ── BACK BUTTON ─────────────────── */
 .container a.back-btn {
     display: inline-flex; align-items: center; gap: 6px;
     color: var(--text-muted); text-decoration: none; font-size: 13px; font-weight: 600;
@@ -293,7 +279,6 @@ tbody tr:hover td { background: var(--acc-a04); }
 }
 .container a.back-btn:hover { color: var(--accent); border-color: var(--border); background: var(--acc-a08); }
 
-/* ── RESPONSIVE ──────────────────── */
 @media (max-width: 700px) {
     .stats { grid-template-columns: repeat(2,1fr); }
 }

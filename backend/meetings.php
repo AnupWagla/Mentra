@@ -1,13 +1,7 @@
 <?php
-// ============================================================
-// Meeting Requests (Phase 4): student requests a meeting with
-// proposed date/time + purpose; assigned supervisor (or admin)
-// approves / rejects / marks completed with an optional note.
-// See migration_meetings.sql. Functions + card renderer.
-// ============================================================
-require_once __DIR__ . '/milestones.php'; // milestone_can_manage()
 
-/** Only the assigned supervisor or an admin may approve/reject a meeting. */
+require_once __DIR__ . '/milestones.php';
+
 function meeting_can_respond($conn, array $project, $role, $user_id)
 {
     if ($role === 'student') {
@@ -61,7 +55,6 @@ function meetings_pending_count($conn, $project_id)
     return $row ? (int)$row[0] : 0;
 }
 
-/** Assigned supervisor id for a project (or null). */
 function meetings_assigned_supervisor($conn, $project_id)
 {
     $stmt = mysqli_prepare($conn,
@@ -112,7 +105,7 @@ function meeting_cancel($conn, $meeting_id, $requested_by)
     if (!$stmt) return false;
     mysqli_stmt_bind_param($stmt, 'ii', $meeting_id, $requested_by);
     $executed = mysqli_stmt_execute($stmt);
-    $ok = $executed && mysqli_stmt_affected_rows($stmt) > 0; // false when not pending/not requester
+    $ok = $executed && mysqli_stmt_affected_rows($stmt) > 0;
     mysqli_stmt_close($stmt);
     return $ok;
 }
@@ -138,11 +131,6 @@ function mentra_meeting_status_pill($status)
          . htmlspecialchars($status) . '</span>';
 }
 
-/**
- * Meetings card for project detail pages.
- * $opts: return_to, student_id, range, can_request (student owner),
- *        can_respond (assigned supervisor/admin), user_id (cancel check)
- */
 function mentra_render_meetings_card($conn, array $project, array $opts = [])
 {
     $returnTo = $opts['return_to'] ?? 'project_view';

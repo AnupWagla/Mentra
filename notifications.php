@@ -1,8 +1,5 @@
 <?php
-// ============================================================
-// Notifications page — simple list of DB notification rows for
-// the logged-in user. "Mark all as read" sets is_read = 1.
-// ============================================================
+
 session_start();
 
 if (!isset($_SESSION['user_id'])) {
@@ -12,7 +9,6 @@ if (!isset($_SESSION['user_id'])) {
 
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/backend/notifications.php';
-/** @var mysqli $conn */
 
 $user_id = (int)$_SESSION['user_id'];
 $role = $_SESSION['role'] ?? 'student';

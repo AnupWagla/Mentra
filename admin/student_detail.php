@@ -6,7 +6,6 @@ require_once "../backend/milestone_ui.php";
 require_once "../backend/weekly_log.php";
 require_once "../backend/meetings.php";
 require_once "../backend/admin_account.php";
-/** @var mysqli $conn */
 
 if (!isset($_GET['id']) || intval($_GET['id']) <= 0) {
     header("Location: students.php");
@@ -15,7 +14,6 @@ if (!isset($_GET['id']) || intval($_GET['id']) <= 0) {
 
 $student_id = intval($_GET['id']);
 
-// Fetch full student information
 $sql = "SELECT u.id, u.full_name, u.email, u.roll_number, u.phone,
                u.department, u.batch, u.semester, u.created_at,
                GROUP_CONCAT(DISTINCT sup.full_name SEPARATOR ', ') AS supervisor_name
@@ -42,7 +40,6 @@ if (!$student) {
     exit();
 }
 
-// Fetch student's projects
 $proj_sql = "SELECT p.*,
                     (SELECT COUNT(*) FROM project_versions pv WHERE pv.project_id = p.id) AS version_count,
                     sup.full_name AS supervisor_name
@@ -65,7 +62,6 @@ $projects = [];
 while ($proj = mysqli_fetch_assoc($proj_res)) {
     $p_id = (int) $proj['id'];
 
-    // Fetch versions for this project
     $v_sql = "SELECT id, version_number, description, file_name, status, submitted_at
               FROM project_versions
               WHERE project_id = ?
@@ -80,7 +76,6 @@ while ($proj = mysqli_fetch_assoc($proj_res)) {
     }
     mysqli_stmt_close($v_stmt);
 
-    // Fetch feedback for this project
     $fb_sql = "SELECT f.id, f.feedback, f.status, f.created_at, sup.full_name AS supervisor_name
                FROM feedback f
                JOIN users sup ON f.supervisor_id = sup.id
@@ -130,7 +125,6 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
     <?php echo mentra_meeting_flash(); ?>
     <?php echo mentra_admin_account_flash(); ?>
 
-    <!-- Student Info Card -->
     <div class="detail-card">
         <div class="detail-grid">
             <div class="detail-item">
@@ -178,10 +172,8 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
         </div>
     </div>
 
-    <!-- Account tools: change email / reset password (admin only) -->
     <?php echo mentra_render_admin_account_card($student); ?>
 
-    <!-- Projects Section -->
     <h2 class="section-title">
         <span>Projects (<?php echo count($projects); ?>)</span>
     </h2>
@@ -218,7 +210,6 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
                     </p>
                 <?php endif; ?>
 
-                <!-- GitHub activity (Level 1) -->
                 <?php echo mentra_render_github_card($conn, $proj, [
                     'range'     => $gh_range,
                     'range_url' => '?id=' . $student_id . '&range=',
@@ -228,7 +219,6 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
                     'auto_sync' => false,
                 ]); ?>
 
-                <!-- Milestones & progress (Phase 1) -->
                 <?php echo mentra_render_milestones_card($conn, $proj, [
                     'range'      => $gh_range,
                     'range_url'  => '?id=' . $student_id . '&range=',
@@ -239,7 +229,6 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
                     'can_deadline' => true,
                 ]); ?>
 
-                <!-- Weekly log (Phase 4, read-only for admin) -->
                 <?php echo mentra_render_weekly_log_card($conn, $proj, [
                     'range'      => $gh_range,
                     'return_to'  => 'student_detail',
@@ -247,7 +236,6 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
                     'can_write'  => false,
                 ]); ?>
 
-                <!-- Meetings (Phase 4, read-only for admin) -->
                 <?php echo mentra_render_meetings_card($conn, $proj, [
                     'range'       => $gh_range,
                     'return_to'   => 'student_detail',
@@ -257,7 +245,6 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
                     'user_id'     => (int)$_SESSION['user_id'],
                 ]); ?>
 
-                <!-- Submissions Table -->
                 <h4 style="color:var(--accent);font-size:14px;margin-bottom:12px;text-transform:uppercase;letter-spacing:0.5px;">
                     Submissions & Versions (<?php echo count($proj['versions']); ?>)
                 </h4>
@@ -301,7 +288,6 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
                     </table>
                 </div>
 
-                <!-- Feedback Section -->
                 <h4 style="color:var(--accent);font-size:14px;margin-bottom:12px;text-transform:uppercase;letter-spacing:0.5px;">
                     Supervisor Feedback (<?php echo count($proj['feedbacks']); ?>)
                 </h4>

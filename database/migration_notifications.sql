@@ -1,14 +1,7 @@
--- ============================================================
--- Mentra — Notifications migration (Phase 3, simple version)
--- Run once in phpMyAdmin (SQL tab) on the `mentra` database.
--- Safe to re-run: IF NOT EXISTS (MariaDB).
--- One row per notification = one row in this table.
--- ============================================================
-
 CREATE TABLE IF NOT EXISTS `notifications` (
   `id`         int(11) NOT NULL AUTO_INCREMENT,
-  `user_id`    int(11) NOT NULL,          -- who receives it
-  `project_id` int(11) DEFAULT NULL,      -- related project (nullable)
+  `user_id`    int(11) NOT NULL,
+  `project_id` int(11) DEFAULT NULL,
   `type`       varchar(50) NOT NULL DEFAULT 'general',
   `message`    varchar(500) NOT NULL,
   `is_read`    tinyint(1) NOT NULL DEFAULT 0,

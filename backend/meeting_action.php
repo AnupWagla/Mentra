@@ -1,11 +1,5 @@
 <?php
-// ============================================================
-// Meetings endpoint (POST):
-//   action=request  student owner requests a meeting
-//   action=respond  assigned supervisor / admin sets status+note
-//   action=cancel   requester cancels a still-Pending request
-// Redirects back with ?mt_status=&mt_msg=
-// ============================================================
+
 session_start();
 
 if (!isset($_SESSION['user_id'])) {
@@ -80,7 +74,7 @@ if ($action === 'request') {
     if ($ok) {
         notify_supervisors_of_project($conn, $project_id,
             "🤝 Meeting requested for “{$project['title']}”: {$title} on " . $dt->format('d M Y, g:i A'), 'meeting');
-        // If no supervisor assigned yet, still tell admins
+
         if (meetings_assigned_supervisor($conn, $project_id) === null) {
             notify_admins($conn, $project_id,
                 "🤝 Meeting requested (no supervisor assigned yet) for “{$project['title']}”: {$title}", 'meeting');

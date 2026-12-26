@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/../account/auth_check.php';
 if (($_SESSION['role'] ?? '') !== 'supervisor') {
-    // Redirect depth-aware: works from supervisor/* and from root feedback.php
+
     $root = dirname(__DIR__);
     $script = realpath($_SERVER['SCRIPT_FILENAME'] ?? '');
     $rel = $script ? substr($script, strlen($root)) : '';

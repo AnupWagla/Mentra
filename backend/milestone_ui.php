@@ -1,13 +1,7 @@
 <?php
-// ============================================================
-// Milestones UI: progress bar, progress-over-time line chart,
-// deadline badge, and the full milestones card for detail pages.
-// Requires milestones.php. Classes (.ms-*) are styled in
-// student.css / supervisor.css / admin.css + projects/view inline.
-// ============================================================
+
 require_once __DIR__ . '/milestones.php';
 
-/** Flash message from milestone_action.php redirect (?ms_status=&ms_msg=). */
 function mentra_milestone_flash()
 {
     if (empty($_GET['ms_msg'])) {
@@ -42,11 +36,6 @@ function mentra_deadline_badge(array $project, $percent)
          . $icon . ' ' . htmlspecialchars($st['label']) . '</span>';
 }
 
-/**
- * Progress-over-time line (inline SVG): cumulative % of milestones done.
- * $series: ['Y-m-d' => float pct] zero/base-filled ascending.
- * $completions: ['Y-m-d' => count] days milestones were completed.
- */
 function mentra_render_progress_chart(array $series, array $completions = [], $mini = false)
 {
     if (empty($series)) {
@@ -107,7 +96,6 @@ function mentra_render_progress_chart(array $series, array $completions = [], $m
     return '<div class="ms-chart' . ($mini ? ' ms-chart-mini' : '') . '">' . $svg . $legend . '</div>';
 }
 
-/** Compact block for dashboard cards: bar + % + done/total + deadline badge. */
 function mentra_render_milestone_mini($conn, array $project)
 {
     $prog = milestones_progress($conn, (int)$project['id']);
@@ -127,18 +115,13 @@ function mentra_milestone_action_fields($return_to, $student_id = 0, $range = 30
          . ($student_id ? '<input type="hidden" name="student_id" value="' . (int)$student_id . '">' : '');
 }
 
-/**
- * Full milestones card for project detail pages (progress line, bar,
- * checklist with toggle/delete, add form, deadline editor).
- * $opts: range, range_url, return_to, student_id, can_manage, can_delete
- */
 function mentra_render_milestones_card($conn, array $project, array $opts = [])
 {
     $range    = in_array((int)($opts['range'] ?? 30), [30, 90], true) ? (int)$opts['range'] : 30;
     $returnTo = $opts['return_to'] ?? 'project_view';
     $canManage = $opts['can_manage'] ?? false;
     $canDelete = $opts['can_delete'] ?? false;
-    $canDeadline = $opts['can_deadline'] ?? false; // supervisor/admin only
+    $canDeadline = $opts['can_deadline'] ?? false;
     $studentId = (int)($opts['student_id'] ?? 0);
 
     $prog = milestones_progress($conn, (int)$project['id']);
@@ -160,7 +143,6 @@ function mentra_render_milestones_card($conn, array $project, array $opts = [])
        . mentra_progress_bar($prog['percent'], 'ms-bar-lg')
        . mentra_render_progress_chart($seriesData['series'], $seriesData['completions']);
 
-    // Deadline editor (supervisor/admin only; students see it read-only)
     if ($canDeadline) {
         $h .= '<form method="POST" action="../backend/milestone_action.php" class="ms-deadline-form">'
            . '<input type="hidden" name="action" value="deadline">'
@@ -174,7 +156,6 @@ function mentra_render_milestones_card($conn, array $project, array $opts = [])
         $h .= '<p class="ms-deadline-line"><i class="ti ti-calendar"></i> Deadline: <strong>' . (!empty($project['deadline']) ? date('d M Y', strtotime($project['deadline'])) : 'not set by your supervisor yet') . '</strong> <span class="ms-hint">(set by your supervisor/admin)</span></p>';
     }
 
-    // Checklist
     if (empty($list)) {
         $h .= '<p class="gh-empty">' . ($canManage
             ? 'No milestones yet — add your first one below (e.g. “Proposal”, “Database design”, “Frontend”, “Testing”, “Report”).'
@@ -216,7 +197,6 @@ function mentra_render_milestones_card($conn, array $project, array $opts = [])
         $h .= '</ul>';
     }
 
-    // Add form
     if ($canManage) {
         $h .= '<form method="POST" action="../backend/milestone_action.php" class="ms-add-form">'
            . '<input type="hidden" name="action" value="add">'

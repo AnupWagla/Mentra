@@ -1,7 +1,6 @@
 <?php
 require_once "admin_check.php";
 require_once "db.php";
-/** @var mysqli $conn */
 
 if (!isset($_GET['id']) || intval($_GET['id']) <= 0) {
     header("Location: ../admin/supervisors.php");
@@ -10,7 +9,6 @@ if (!isset($_GET['id']) || intval($_GET['id']) <= 0) {
 
 $supervisor_id = intval($_GET['id']);
 
-// Validate user exists and role='supervisor'
 $sql = "SELECT id, is_active FROM users WHERE id = ? AND role = 'supervisor'";
 $stmt = mysqli_prepare($conn, $sql);
 if (!$stmt) {
@@ -28,7 +26,6 @@ if (!$supervisor) {
     exit();
 }
 
-// Toggle is_active
 $new_status = ($supervisor['is_active'] == 1) ? 0 : 1;
 
 $update_sql = "UPDATE users SET is_active = ? WHERE id = ? AND role = 'supervisor'";

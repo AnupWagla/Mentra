@@ -1,14 +1,5 @@
 <?php
-// ============================================================
-// Milestones endpoint (POST) — one action per form:
-//   action=add      project_id, title, description?, due_date?
-//   action=toggle   milestone_id, is_done (target state 0/1)
-//   action=delete   milestone_id            (owner/admin only)
-//   action=deadline project_id, deadline    (empty clears)
-// Permissions: admin=any, student=own project,
-// supervisor=assigned project (delete: student-owner/admin only).
-// Redirects back with ?ms_status=&ms_msg=
-// ============================================================
+
 session_start();
 
 if (!isset($_SESSION['user_id'])) {
@@ -51,7 +42,6 @@ if (!milestones_tables_ready($conn)) {
 $role    = $_SESSION['role'] ?? '';
 $user_id = (int)$_SESSION['user_id'];
 
-// Resolve the project for this action
 $project = null;
 if ($action === 'add' || $action === 'deadline') {
     $project_id = intval($_POST['project_id'] ?? 0);
@@ -115,7 +105,6 @@ if ($action === 'toggle') {
     $ok = $stmt && mysqli_stmt_execute($stmt);
     if ($stmt) mysqli_stmt_close($stmt);
 
-    // Notify the other side when a milestone is completed (Phase 3)
     if ($ok && $target === 1) {
         $ms_title = 'A milestone';
         $st2 = mysqli_prepare($conn, "SELECT title FROM milestones WHERE id = ?");

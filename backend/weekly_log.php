@@ -1,11 +1,6 @@
 <?php
-// ============================================================
-// Weekly Log (Phase 4): student writes a short diary entry per
-// week (work done / problems / next week) on their project.
-// Supervisor + admin can read. See migration_weekly_log.sql.
-// Functions + card renderer in one file.
-// ============================================================
-require_once __DIR__ . '/milestones.php'; // for milestone_valid_date()
+
+require_once __DIR__ . '/milestones.php';
 
 function weekly_log_tables_ready($conn)
 {
@@ -41,7 +36,6 @@ function weekly_log_latest($conn, $project_id)
     return $list[0] ?? null;
 }
 
-/** Insert or update the entry for (project, week_start). Returns success. */
 function weekly_log_save($conn, $project_id, $student_id, $week_start, $work_done, $problems, $next_week)
 {
     if (!weekly_log_tables_ready($conn)) return false;
@@ -66,7 +60,7 @@ function weekly_log_delete($conn, $log_id, $student_id)
     if (!$stmt) return false;
     mysqli_stmt_bind_param($stmt, 'ii', $log_id, $student_id);
     $executed = mysqli_stmt_execute($stmt);
-    $ok = $executed && mysqli_stmt_affected_rows($stmt) > 0; // false when not the owner
+    $ok = $executed && mysqli_stmt_affected_rows($stmt) > 0;
     mysqli_stmt_close($stmt);
     return $ok;
 }
@@ -79,10 +73,6 @@ function mentra_weekly_log_flash()
     return '<div class="' . $cls . '">' . htmlspecialchars($_GET['wl_msg']) . '</div>';
 }
 
-/**
- * Weekly log card for project detail pages.
- * $opts: return_to, student_id (admin redirect), can_write (student owner), range
- */
 function mentra_render_weekly_log_card($conn, array $project, array $opts = [])
 {
     $returnTo = $opts['return_to'] ?? 'project_view';

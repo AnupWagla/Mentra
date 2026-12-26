@@ -1,15 +1,5 @@
--- ============================================================
--- Mentra — Milestones + Deadline migration (Phase 1)
--- Run once in phpMyAdmin (SQL tab) on the `mentra` database.
--- Safe to re-run: IF NOT EXISTS (MariaDB).
--- Progress % is computed from milestones (done / total) —
--- no cached column to drift out of sync.
--- ============================================================
-
--- Project deadline (optional, editable later from the project page)
 ALTER TABLE `projects` ADD COLUMN IF NOT EXISTS `deadline` DATE DEFAULT NULL;
 
--- Per-project milestone checklist
 CREATE TABLE IF NOT EXISTS `milestones` (
   `id`           int(11) NOT NULL AUTO_INCREMENT,
   `project_id`   int(11) NOT NULL,

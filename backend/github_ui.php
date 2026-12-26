@@ -1,10 +1,5 @@
 <?php
-// ============================================================
-// GitHub Level-1 UI: heartbeat (ECG) chart + stats cards.
-// Requires github_sync.php. All output is escaped HTML/SVG.
-// Classes (.gh-*) are styled in student.css / supervisor.css /
-// admin.css and inline in projects/view_project.php.
-// ============================================================
+
 require_once __DIR__ . '/github_sync.php';
 
 function mentra_health_meta($health)
@@ -34,11 +29,6 @@ function mentra_health_badge(array $stats)
          . htmlspecialchars($text) . '</span>';
 }
 
-/**
- * Heartbeat/ECG line chart (inline SVG, no JS dependency).
- * $commitsByDate / $subsByDate: zero-filled ['Y-m-d' => int] series.
- * Options: 'mini' => bool, 'health' => string
- */
 function mentra_render_activity_chart(array $commitsByDate, array $subsByDate = [], $health = 'active', $mini = false)
 {
     if (empty($commitsByDate)) {
@@ -67,7 +57,7 @@ function mentra_render_activity_chart(array $commitsByDate, array $subsByDate = 
 
     $svg = '<svg class="gh-chart-svg" viewBox="0 0 ' . $W . ' ' . $H . '" width="100%" preserveAspectRatio="none"'
          . ' role="img" aria-label="Daily GitHub activity for the last ' . $n . ' days">';
-    // Gridlines (0 / half / max) + y labels
+
     foreach ([0, 0.5, 1] as $frac) {
         $gy = $y($ymax * $frac);
         $svg .= '<line x1="' . $padL . '" y1="' . round($gy, 1) . '" x2="' . ($W - $padR) . '" y2="' . round($gy, 1) . '" style="stroke:var(--acc-a12)" stroke-width="1"/>';
@@ -78,10 +68,10 @@ function mentra_render_activity_chart(array $commitsByDate, array $subsByDate = 
                   . $glabel . '</text>';
         }
     }
-    // Area fill + heartbeat line
+
     $svg .= '<polygon points="' . $padL . ',' . round($y(0), 1) . ' ' . $points . ' ' . round($x($n - 1), 1) . ',' . round($y(0), 1) . '" style="fill:' . $color . '" opacity="0.10"/>';
     $svg .= '<polyline points="' . $points . '" fill="none" style="stroke:' . $color . '" stroke-width="' . ($mini ? 2 : 2.5) . '" stroke-linejoin="round" stroke-linecap="round"/>';
-    // Points (with hover title in full chart) + orange Mentra-submission markers
+
     foreach ($dates as $i => $d) {
         $label = date('d M Y', strtotime($d)) . ' · ' . (int)$commitsByDate[$d] . ' commit(s)'
                . (($subsByDate[$d] ?? 0) > 0 ? ' · ' . (int)$subsByDate[$d] . ' submission(s)' : '');
@@ -110,7 +100,6 @@ function mentra_render_activity_chart(array $commitsByDate, array $subsByDate = 
     return '<div class="gh-chart' . ($mini ? ' gh-chart-mini' : '') . '">' . $svg . $legend . '</div>';
 }
 
-/** "Sync GitHub" POST form (shared by all roles; endpoint checks permission). */
 function mentra_github_sync_form($project_id, $return_to, $student_id_for_redirect = 0, $range = 30)
 {
     return '<form method="POST" action="../backend/sync_github.php" class="gh-sync-form">'
@@ -121,7 +110,6 @@ function mentra_github_sync_form($project_id, $return_to, $student_id_for_redire
          . '<button type="submit" class="gh-sync-btn">⟳ Sync GitHub</button></form>';
 }
 
-/** Flash message from sync_github.php redirect (?gh_status=&gh_msg=). */
 function mentra_github_flash()
 {
     if (empty($_GET['gh_msg'])) {
@@ -132,12 +120,6 @@ function mentra_github_flash()
     return '<div class="' . $cls . '">' . htmlspecialchars($_GET['gh_msg']) . '</div>';
 }
 
-/**
- * Full GitHub section for a project detail page.
- * $opts: 'range' => 30|90, 'return_to' => string, 'can_sync' => bool,
- *        'student_id' => int (admin redirect), 'auto_sync' => bool
- * The caller must select p.* (including github_* columns when migrated).
- */
 function mentra_render_github_card($conn, array $project, array $opts = [])
 {
     $range    = in_array((int)($opts['range'] ?? 30), [30, 90], true) ? (int)$opts['range'] : 30;
@@ -159,7 +141,7 @@ function mentra_render_github_card($conn, array $project, array $opts = [])
 
     if (!empty($opts['auto_sync']) && github_tables_ready($conn) && github_needs_sync($project)) {
         github_sync_project($conn, $project);
-        // Refresh cached stats after auto-sync
+
         $stmt = mysqli_prepare($conn, "SELECT * FROM projects WHERE id = ?");
         mysqli_stmt_bind_param($stmt, 'i', $project['id']);
         mysqli_stmt_execute($stmt);
@@ -223,10 +205,6 @@ function mentra_render_github_card($conn, array $project, array $opts = [])
     return $h . '</div>';
 }
 
-/**
- * Compact GitHub block for dashboard cards: mini heartbeat + health + sync.
- * $opts: 'return_to' => string, 'can_sync' => bool, 'auto_sync' => bool
- */
 function mentra_render_github_mini($conn, array $project, array $opts = [])
 {
     if (empty($project['git_link'])) {

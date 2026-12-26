@@ -1,10 +1,3 @@
--- ============================================================
--- Mentra — Weekly Log migration
--- Run once in phpMyAdmin (SQL tab) on the `mentra` database.
--- Safe to re-run: IF NOT EXISTS (MariaDB).
--- One entry per project per week (week_start = Monday date).
--- ============================================================
-
 CREATE TABLE IF NOT EXISTS `weekly_logs` (
   `id`          int(11) NOT NULL AUTO_INCREMENT,
   `project_id`  int(11) NOT NULL,

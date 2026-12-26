@@ -1,5 +1,5 @@
 <?php
-// Detect active page for nav highlighting
+
 $current = basename($_SERVER['PHP_SELF']);
 require_once __DIR__ . '/../backend/notifications.php';
 ?>

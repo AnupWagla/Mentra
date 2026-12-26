@@ -44,7 +44,6 @@
 
         </div>
 
-
         <div class="form-group">
 
             <label class="form-label">
@@ -62,11 +61,9 @@
 
         </div>
 
-
         <p class="Info">
             Sign in to continue to your dashboard
         </p>
-
 
         <button type="submit" class="btn-login">
             Sign In
@@ -74,9 +71,7 @@
 
     </form>
 
-
     <div class="Option">or</div>
-
 
     <div class="login-footer">
 

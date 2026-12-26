@@ -1,7 +1,5 @@
 <?php
-// Database connection. Password is NEVER stored in code:
-// it is read from config.local.php (git-ignored) or from the
-// MENTRA_DB_* environment variables. See config.example.php.
+
 $cfg = [];
 $cfg_file = __DIR__ . '/config.local.php';
 if (is_file($cfg_file)) {
@@ -17,8 +15,6 @@ if ($password === false || $password === null || $password === 'CHANGE_ME') {
     die("Database password is not configured. Copy config.example.php to config.local.php and set db_pass.");
 }
 
-// The codebase checks return values manually; keep mysqli from
-// throwing exceptions (PHP 8.1+ default) which would fatal-error pages.
 mysqli_report(MYSQLI_REPORT_OFF);
 
 $conn = mysqli_connect($host, $username, $password, $database);

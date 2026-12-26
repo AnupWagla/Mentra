@@ -1,23 +1,14 @@
 <?php
-// ============================================================
-// Admin account tools (Phase 5): on a student's or supervisor's
-// detail page, the admin can change that account's EMAIL or
-// reset its PASSWORD. Actions handled by admin_account_action.php.
-// ============================================================
 
 function mentra_admin_account_flash()
 {
     if (empty($_GET['ac_msg'])) return '';
     $cls = (($_GET['ac_status'] ?? '') === 'ok') ? 'alert-success' : 'alert-error';
-    // Fall back to gh alert classes if admin.css lacks alert-* names
+
     return '<div class="' . $cls . '" style="padding:11px 16px;border-radius:9px;font-size:13px;margin-bottom:16px;">'
          . htmlspecialchars($_GET['ac_msg']) . '</div>';
 }
 
-/**
- * Account card for admin/student_detail.php and admin/supervisor_detail.php.
- * $target: user row with at least id, full_name, email.
- */
 function mentra_render_admin_account_card(array $target)
 {
     $tid = (int)$target['id'];
@@ -26,7 +17,6 @@ function mentra_render_admin_account_card(array $target)
        . '<p class="ac-hint">For <strong>' . htmlspecialchars($target['full_name']) . '</strong> · current login email: <strong>'
        . htmlspecialchars($target['email']) . '</strong></p>'
 
-       // Change email
        . '<form method="POST" action="../backend/admin_account_action.php" class="ac-form">'
        . '<input type="hidden" name="action" value="change_email">'
        . '<input type="hidden" name="target_user_id" value="' . $tid . '">'
@@ -35,7 +25,6 @@ function mentra_render_admin_account_card(array $target)
        . '<button type="submit" class="ac-btn">Save new email</button>'
        . '</form>'
 
-       // Reset password
        . '<form method="POST" action="../backend/admin_account_action.php" class="ac-form">'
        . '<input type="hidden" name="action" value="change_password">'
        . '<input type="hidden" name="target_user_id" value="' . $tid . '">'

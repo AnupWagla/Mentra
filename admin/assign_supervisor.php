@@ -1,8 +1,6 @@
-
 <?php
 require_once __DIR__ . "/../backend/admin_check.php";
 require_once __DIR__ . "/../db.php";
-/** @var mysqli $conn */
 
 if (!isset($_GET['id']) || intval($_GET['id']) <= 0) {
     header("Location: projects.php");
@@ -11,7 +9,6 @@ if (!isset($_GET['id']) || intval($_GET['id']) <= 0) {
 
 $project_id = intval($_GET['id']);
 
-// Get project, student, and current supervisor
 $sql = "SELECT
             p.*,
             student.full_name AS student_name,
@@ -39,7 +36,6 @@ if (mysqli_num_rows($result) !== 1) {
 $project = mysqli_fetch_assoc($result);
 mysqli_stmt_close($stmt);
 
-// Get available supervisors
 $supervisor_sql = "SELECT id, full_name, email, department
                    FROM users
                    WHERE role = 'supervisor' AND is_active = 1

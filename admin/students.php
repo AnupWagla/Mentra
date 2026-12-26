@@ -1,7 +1,6 @@
 <?php
 require_once "../backend/admin_check.php";
 require_once "../db.php";
-/** @var mysqli $conn */
 
 $q = trim($_GET['q'] ?? '');
 $dept = trim($_GET['dept'] ?? '');
@@ -75,7 +74,7 @@ if (!empty($params)) {
     <div class="table-toolbar">
         <form method="GET" action="students.php" class="search-form">
             <input type="search" name="q" placeholder="Search name, email, roll no..." value="<?php echo htmlspecialchars($q); ?>">
-            
+
             <select name="dept" style="width: 170px;" onchange="this.form.submit()">
                 <option value="">All Departments</option>
                 <option value="BCA" <?php if ($dept === 'BCA') echo 'selected'; ?>>BCA</option>

@@ -41,7 +41,6 @@ $error = htmlspecialchars($_GET['error'] ?? '');
 
         <form action="save_project.php" method="POST" enctype="multipart/form-data" id="projectForm">
 
-            <!-- Project Title -->
             <div class="field-group">
                 <label for="title">Project Title <span class="required">*</span></label>
                 <input type="text" id="title" name="title"
@@ -49,7 +48,6 @@ $error = htmlspecialchars($_GET['error'] ?? '');
                        required>
             </div>
 
-            <!-- Category -->
             <div class="field-group">
                 <label for="category">Project Category <span class="required">*</span></label>
                 <div class="select-wrapper">
@@ -68,7 +66,6 @@ $error = htmlspecialchars($_GET['error'] ?? '');
                 </div>
             </div>
 
-            <!-- Description -->
             <div class="field-group">
                 <label for="description">Project Description <span class="required">*</span></label>
                 <textarea id="description" name="description" rows="6"
@@ -76,7 +73,6 @@ $error = htmlspecialchars($_GET['error'] ?? '');
                           required></textarea>
             </div>
 
-            <!-- Git / Repository Link -->
             <div class="field-group">
                 <label for="git_link">
                     Repository / Git Link
@@ -90,9 +86,6 @@ $error = htmlspecialchars($_GET['error'] ?? '');
                 <p class="field-hint">Paste your GitHub, GitLab, or Bitbucket repository URL.</p>
             </div>
 
-            <!-- Deadline is set later by the supervisor/admin, not by the student -->
-
-            <!-- File Upload -->
             <div class="field-group">
                 <label for="project_file">
                     Project Document

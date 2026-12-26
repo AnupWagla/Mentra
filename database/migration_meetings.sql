@@ -1,10 +1,3 @@
--- ============================================================
--- Mentra — Meeting Requests migration
--- Run once in phpMyAdmin (SQL tab) on the `mentra` database.
--- Safe to re-run: IF NOT EXISTS (MariaDB).
--- Student requests -> supervisor approves/rejects/completes.
--- ============================================================
-
 CREATE TABLE IF NOT EXISTS `meetings` (
   `id`            int(11) NOT NULL AUTO_INCREMENT,
   `project_id`    int(11) NOT NULL,

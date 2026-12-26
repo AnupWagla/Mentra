@@ -1,9 +1,5 @@
 <?php
-// ============================================================
-// Weekly log endpoint (POST): action=save | delete.
-// Only the student owner of the project may write/delete.
-// Redirects back with ?wl_status=&wl_msg=
-// ============================================================
+
 session_start();
 
 if (!isset($_SESSION['user_id'])) {
@@ -47,7 +43,6 @@ if ($project_id <= 0) {
     $redirect('err', 'Invalid project.');
 }
 
-// Project must belong to the logged-in student
 $stmt = mysqli_prepare($conn, "SELECT * FROM projects WHERE id = ?");
 mysqli_stmt_bind_param($stmt, 'i', $project_id);
 mysqli_stmt_execute($stmt);

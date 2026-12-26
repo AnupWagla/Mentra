@@ -20,7 +20,7 @@
     <h2 class="register-title">Create Account</h2>
 
      <p class="info-text">Sign up to access your student dashboard</p>
-     
+
     <form action="register_process.php" method="POST">
 
         <div class="form-row">

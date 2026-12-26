@@ -1,17 +1,13 @@
-
 <?php
 session_start();
 
 require_once __DIR__ . "/../db.php";
-/** @var mysqli $conn */
 
-// Allow registration only through the form.
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     header("Location: register.php");
     exit();
 }
 
-// Get registration form data.
 $full_name = trim($_POST["full_name"] ?? "");
 $email = trim($_POST["email"] ?? "");
 $roll_num = trim($_POST["roll_number"] ?? "");
@@ -22,7 +18,6 @@ $semester = trim($_POST["semester"] ?? "");
 $password = $_POST["password"] ?? "";
 $confirm_password = $_POST["confirm_password"] ?? "";
 
-// Check required fields. Phone is optional.
 if (
     $full_name === "" ||
     $email === "" ||
@@ -36,12 +31,10 @@ if (
     exit("Please fill in all required fields.");
 }
 
-// Validate email.
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
     exit("Please enter a valid email address.");
 }
 
-// Check passwords.
 if ($password !== $confirm_password) {
     exit("Passwords do not match.");
 }
@@ -50,7 +43,6 @@ if (strlen($password) < 8) {
     exit("Password must contain at least 8 characters.");
 }
 
-// Department options from register.php.
 $departments = [
     "1" => "BCA",
     "2" => "BIT",
@@ -63,7 +55,6 @@ if (!isset($departments[$dept_id])) {
 
 $department = $departments[$dept_id];
 
-// Check whether email already exists.
 $sql = "SELECT id FROM users WHERE email = ?";
 $stmt = mysqli_prepare($conn, $sql);
 
@@ -83,7 +74,6 @@ if (mysqli_num_rows($result) > 0) {
 
 mysqli_stmt_close($stmt);
 
-// Check whether roll number already exists.
 $sql = "SELECT id FROM users WHERE roll_number = ?";
 $stmt = mysqli_prepare($conn, $sql);
 
@@ -103,11 +93,8 @@ if (mysqli_num_rows($result) > 0) {
 
 mysqli_stmt_close($stmt);
 
-// Hash password securely.
 $hashed_password = password_hash($password, PASSWORD_DEFAULT);
 
-// Create a student account.
-// Public registration cannot create admin or supervisor accounts.
 $sql = "INSERT INTO users
         (full_name, email, roll_number, phone, department, batch, semester, password, role)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'student')";
@@ -131,7 +118,6 @@ mysqli_stmt_bind_param(
     $hashed_password
 );
 
-// Save the student account.
 if (mysqli_stmt_execute($stmt)) {
     mysqli_stmt_close($stmt);
     mysqli_close($conn);

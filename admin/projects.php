@@ -2,8 +2,6 @@
 
 require_once "../backend/admin_check.php";
 require_once "../db.php";
-/** @var mysqli $conn */
-
 
 $sql = "SELECT
             projects.id,
@@ -29,7 +27,6 @@ $sql = "SELECT
 
         ORDER BY projects.created_at DESC";
 
-
 $result = mysqli_query($conn, $sql);
 
 ?>
@@ -52,9 +49,7 @@ $result = mysqli_query($conn, $sql);
 
 </head>
 
-
 <body>
-
 
 <?php include 'sidebar.php'; ?>
 <div class="page-wrapper">
@@ -64,7 +59,6 @@ $result = mysqli_query($conn, $sql);
         <h1>Project Management</h1>
         <p class="subtitle">Review submitted projects and assign supervisors.</p>
     </div>
-
 
     <div class="table-container">
 
@@ -84,7 +78,6 @@ $result = mysqli_query($conn, $sql);
 
             </thead>
 
-
             <tbody>
 
             <?php while ($project = mysqli_fetch_assoc($result)): ?>
@@ -99,7 +92,6 @@ $result = mysqli_query($conn, $sql);
                         ?>
                     </td>
 
-
                     <td>
                         <?php
                         echo htmlspecialchars(
@@ -107,7 +99,6 @@ $result = mysqli_query($conn, $sql);
                         );
                         ?>
                     </td>
-
 
                     <td>
 
@@ -129,7 +120,6 @@ $result = mysqli_query($conn, $sql);
 
                     </td>
 
-
                     <td>
 
                         <?php
@@ -139,7 +129,6 @@ $result = mysqli_query($conn, $sql);
                         ?>
 
                     </td>
-
 
                     <td>
 

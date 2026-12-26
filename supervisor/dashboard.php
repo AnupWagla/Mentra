@@ -9,7 +9,6 @@ require_once __DIR__ . "/../backend/meetings.php";
 
 $supervisor_id = $_SESSION["user_id"];
 
-// Stats
 function sv_count($conn, $sql, $id) {
     $s = mysqli_prepare($conn, $sql);
     mysqli_stmt_bind_param($s, "i", $id);
@@ -24,7 +23,6 @@ $pending_review  = sv_count($conn, "SELECT COUNT(*) FROM projects JOIN superviso
 $revision_req    = sv_count($conn, "SELECT COUNT(*) FROM projects JOIN supervisor_assignments sa ON projects.id = sa.project_id WHERE sa.supervisor_id = ? AND projects.status = 'Revision Required'", $supervisor_id);
 $approved        = sv_count($conn, "SELECT COUNT(*) FROM projects JOIN supervisor_assignments sa ON projects.id = sa.project_id WHERE sa.supervisor_id = ? AND projects.status = 'Approved'", $supervisor_id);
 
-// My assigned projects with student info + version count (+ optional columns when migrated)
 $dlCol = milestones_tables_ready($conn) ? "p.deadline," : "NULL AS deadline,";
 $ghCols = github_tables_ready($conn)
     ? "p.github_last_commit_at, p.github_last_commit_message, p.git_link,"
@@ -49,7 +47,6 @@ mysqli_stmt_execute($stmt);
 $projects = mysqli_fetch_all(mysqli_stmt_get_result($stmt), MYSQLI_ASSOC);
 mysqli_stmt_close($stmt);
 
-/* Search + status filter (applied in PHP over the assigned list) */
 $all_statuses = ['Submitted', 'Under Review', 'Revision Required', 'Approved', 'Rejected'];
 $status_filter = $_GET['status'] ?? 'All';
 if ($status_filter !== 'All' && !in_array($status_filter, $all_statuses, true)) {
@@ -93,7 +90,6 @@ $filter_active = $status_filter !== 'All' || $q !== '';
     <h1 class="page-title">Supervisor Dashboard</h1>
     <p class="subtitle">Review and manage your assigned student projects.</p>
 
-    <!-- Stats -->
     <div class="stats">
         <div class="stat-card">
             <div class="stat-num"><?= $total_assigned ?></div>
@@ -113,7 +109,6 @@ $filter_active = $status_filter !== 'All' || $q !== '';
         </div>
     </div>
 
-    <!-- My Students: rich cards (no wide table / horizontal scroll) -->
     <div class="section-card">
         <h2 class="section-heading">My Assigned Students
             <span style="font-size:13px;color:var(--text-muted);font-weight:400;">
@@ -151,7 +146,7 @@ $filter_active = $status_filter !== 'All' || $q !== '';
                 $gh_act = github_get_activity($conn, (int)$p['id'], GITHUB_SYNC_DAYS);
                 $gh_stats = github_compute_stats($gh_act['commits'], $gh_act['submissions']);
                 if ($gh_stats['health'] === 'flatline') {
-                    // One flatline notification per day (Phase 3)
+
                     notify_once_per_day($conn, $supervisor_id, (int)$p['id'], 'github_flatline',
                         "💓 Flatline: {$p['student_name']} has no GitHub activity for "
                         . (int)$gh_stats['days_since_active'] . " days on “{$p['title']}”.");
@@ -159,7 +154,7 @@ $filter_active = $status_filter !== 'All' || $q !== '';
                 $ms_prog = milestones_progress($conn, (int)$p['id']);
                 $wl_latest = weekly_log_latest($conn, (int)$p['id']);
                 $mt_pending = meetings_pending_count($conn, (int)$p['id']);
-                // Latest feedback preview
+
                 $latest_fb = null;
                 $fb_stmt = mysqli_prepare($conn, "SELECT feedback, status, created_at FROM feedback WHERE project_id = ? ORDER BY created_at DESC LIMIT 1");
                 if ($fb_stmt) {

@@ -1,12 +1,4 @@
 <?php
-// ============================================================
-// Submit a revised version of a project (student only).
-// Allowed when the project status is 'Revision Required' OR
-// 'Rejected' — the student edits title/category/description,
-// GitHub link and may upload a new file, then resubmits.
-// Saves a new project_versions row and sets status back to
-// 'Under Review' so the supervisor reviews it again.
-// ============================================================
 
 require_once __DIR__ . "/../account/auth_check.php";
 require_once __DIR__ . "/../db.php";
@@ -45,7 +37,6 @@ if ($git_link !== "" && !filter_var($git_link, FILTER_VALIDATE_URL)) {
 }
 $git_value = $git_link !== "" ? $git_link : null;
 
-// Check that this project belongs to the logged-in student
 $sql = "SELECT id, status, title
         FROM projects
         WHERE id = ? AND student_id = ?";
@@ -67,7 +58,6 @@ if (!in_array($project["status"], ['Revision Required', 'Rejected'], true)) {
     die("This project does not currently require a revision. Only projects marked 'Revision Required' or 'Rejected' can be revised and resubmitted.");
 }
 
-// Optional replacement file (same rules as initial submission)
 $file_name = null;
 if (isset($_FILES['project_file']) && $_FILES['project_file']['error'] !== UPLOAD_ERR_NO_FILE) {
     if ($_FILES['project_file']['error'] !== UPLOAD_ERR_OK) {
@@ -90,7 +80,6 @@ if (isset($_FILES['project_file']) && $_FILES['project_file']['error'] !== UPLOA
     }
 }
 
-// Find the next version number
 $sql = "SELECT COALESCE(MAX(version_number), 0) + 1 AS next_version
         FROM project_versions
         WHERE project_id = ?";
@@ -105,7 +94,6 @@ $version_number = (int) $row["next_version"];
 
 mysqli_stmt_close($stmt);
 
-// Save the revised proposal as a new version and resubmit for review
 mysqli_begin_transaction($conn);
 
 try {
@@ -150,7 +138,6 @@ try {
 
     mysqli_commit($conn);
 
-    // Notify assigned supervisor(s) that a revision is ready (Phase 3)
     notify_supervisors_of_project($conn, $project_id,
         "📝 Revision submitted for “{$title}” — please review.", 'revision');
 

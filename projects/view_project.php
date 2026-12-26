@@ -6,7 +6,6 @@ require_once __DIR__ . "/../backend/milestone_ui.php";
 require_once __DIR__ . "/../backend/notifications.php";
 require_once __DIR__ . "/../backend/weekly_log.php";
 require_once __DIR__ . "/../backend/meetings.php";
-/** @var mysqli $conn */
 
 if (!isset($_GET['id'])) {
     header("Location: ../student/dashboard.php");
@@ -16,7 +15,6 @@ if (!isset($_GET['id'])) {
 $project_id = intval($_GET['id']);
 $student_id = $_SESSION['user_id'];
 
-// Get project — allow admin/supervisor to view too
 if ($_SESSION['role'] === 'student') {
     $sql  = "SELECT * FROM projects WHERE id = ? AND student_id = ?";
     $stmt = mysqli_prepare($conn, $sql);
@@ -34,7 +32,6 @@ if (mysqli_num_rows($result) !== 1) {
 $project = mysqli_fetch_assoc($result);
 mysqli_stmt_close($stmt);
 
-// Get feedback
 $feedback_sql  = "SELECT f.*, u.full_name FROM feedback f JOIN users u ON f.supervisor_id = u.id WHERE f.project_id = ? ORDER BY f.created_at DESC";
 $feedback_stmt = mysqli_prepare($conn, $feedback_sql);
 mysqli_stmt_bind_param($feedback_stmt, "i", $project_id);
@@ -43,7 +40,6 @@ $feedback_result = mysqli_stmt_get_result($feedback_stmt);
 $feedbacks = mysqli_fetch_all($feedback_result, MYSQLI_ASSOC);
 mysqli_stmt_close($feedback_stmt);
 
-// Get versions
 $version_sql  = "SELECT * FROM project_versions WHERE project_id = ? ORDER BY version_number DESC";
 $version_stmt = mysqli_prepare($conn, $version_sql);
 mysqli_stmt_bind_param($version_stmt, "i", $project_id);
@@ -52,17 +48,14 @@ $version_result = mysqli_stmt_get_result($version_stmt);
 $versions = mysqli_fetch_all($version_result, MYSQLI_ASSOC);
 mysqli_stmt_close($version_stmt);
 
-// Back URL
 $back_url = "../student/dashboard.php";
 if ($_SESSION['role'] === 'supervisor') $back_url = "../supervisor/dashboard.php";
 if ($_SESSION['role'] === 'admin')      $back_url = "../admin/projects.php";
 
-// Logo home URL — always the role's dashboard
 $home_url = "../student/dashboard.php";
 if ($_SESSION['role'] === 'supervisor') $home_url = "../supervisor/dashboard.php";
 if ($_SESSION['role'] === 'admin')      $home_url = "../admin/dashboard.php";
 
-// Status colour mapping
 $status_colors = [
     'Submitted'         => 'var(--st-pending)',
     'Under Review'      => 'var(--st-progress)',
@@ -108,7 +101,6 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
     <?php echo mentra_weekly_log_flash(); ?>
     <?php echo mentra_meeting_flash(); ?>
 
-    <!-- Title + status -->
     <div class="page-title-row">
         <div>
             <h1><?php echo htmlspecialchars($project['title']); ?></h1>
@@ -123,7 +115,6 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
         </span>
     </div>
 
-    <!-- Revision required/rejected? Show edit + resubmit form first -->
     <?php if (in_array($project['status'], ['Revision Required', 'Rejected'], true) && $_SESSION['role'] === 'student'): ?>
     <div class="revision-banner">
         <h2><?php echo $project['status'] === 'Rejected' ? '❌ Project Rejected — Revise & Resubmit' : '⚠ Revision Required'; ?></h2>
@@ -156,7 +147,6 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
     </div>
     <?php endif; ?>
 
-    <!-- Project info -->
     <div class="card">
         <p class="card-title">Project Details</p>
         <div class="info-grid">
@@ -193,7 +183,6 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
         </div>
     </div>
 
-    <!-- GitHub activity (Level 1) -->
     <?php echo mentra_render_github_card($conn, $project, [
         'range'     => $gh_range,
         'return_to' => 'project_view',
@@ -201,7 +190,6 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
         'auto_sync' => true,
     ]); ?>
 
-    <!-- Milestones & progress (Phase 1) -->
     <?php echo mentra_render_milestones_card($conn, $project, [
         'range'      => $gh_range,
         'return_to'  => 'project_view',
@@ -210,14 +198,12 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
         'can_deadline' => milestone_can_set_deadline($conn, $project, $_SESSION['role'], $_SESSION['user_id']),
     ]); ?>
 
-    <!-- Weekly log (Phase 4) -->
     <?php echo mentra_render_weekly_log_card($conn, $project, [
         'range'     => $gh_range,
         'return_to' => 'project_view',
         'can_write' => $_SESSION['role'] === 'student',
     ]); ?>
 
-    <!-- Meetings (Phase 4) -->
     <?php echo mentra_render_meetings_card($conn, $project, [
         'range'       => $gh_range,
         'return_to'   => 'project_view',
@@ -226,7 +212,6 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
         'user_id'     => (int)$_SESSION['user_id'],
     ]); ?>
 
-    <!-- Feedback -->
     <div class="card">
         <p class="card-title">Supervisor Feedback (<?php echo count($feedbacks); ?>)</p>
         <?php if (empty($feedbacks)): ?>
@@ -247,7 +232,6 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
         <?php endif; ?>
     </div>
 
-    <!-- Version history -->
     <div class="card">
         <p class="card-title">Submission History (<?php echo count($versions); ?> version<?php echo count($versions) !== 1 ? 's' : ''; ?>)</p>
         <?php if (empty($versions)): ?>

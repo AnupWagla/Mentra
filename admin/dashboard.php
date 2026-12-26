@@ -4,19 +4,16 @@ require_once "../backend/admin_check.php";
 require_once "../db.php";
 require_once "../backend/github_sync.php";
 require_once "../backend/milestones.php";
-/** @var mysqli $conn */
 
 $one = function ($sql) use ($conn) {
     $r = mysqli_query($conn, $sql);
     return $r ? (int)mysqli_fetch_row($r)[0] : 0;
 };
 
-/* Core counts */
 $students    = $one("SELECT COUNT(*) FROM users WHERE role = 'student'");
 $supervisors = $one("SELECT COUNT(*) FROM users WHERE role = 'supervisor'");
 $projects    = $one("SELECT COUNT(*) FROM projects");
 
-/* Projects by status */
 $status_colors = [
     'Submitted'         => 'var(--st-pending)',
     'Under Review'      => 'var(--st-progress)',
@@ -35,7 +32,6 @@ if ($res) {
 }
 $pending = $by_status['Submitted'];
 
-/* Projects by category (top 6) */
 $by_category = [];
 $res = mysqli_query($conn,
     "SELECT COALESCE(NULLIF(category, ''), 'Uncategorized') AS cat, COUNT(*) c
@@ -47,7 +43,6 @@ if ($res) {
 }
 $cat_max = $by_category ? max($by_category) : 1;
 
-/* Submissions in the last 14 days (project_versions per day) */
 $daily = [];
 $cursor = new DateTimeImmutable('-13 days');
 for ($i = 0; $i < 14; $i++) {
@@ -67,7 +62,6 @@ if ($res) {
 }
 $daily_max = max(1, max($daily));
 
-/* Needs attention: stale projects (no GitHub commit / submission for 7+ days) */
 $gh_ready = github_tables_ready($conn);
 $gh_last = $gh_ready
     ? "(SELECT MAX(activity_date) FROM github_activity ga WHERE ga.project_id = p.id)"
@@ -88,7 +82,6 @@ if ($res) {
     }
 }
 
-/* Needs attention: overdue deadlines */
 $overdue = [];
 if (milestones_tables_ready($conn)) {
     $res = mysqli_query($conn,
@@ -103,7 +96,6 @@ if (milestones_tables_ready($conn)) {
     }
 }
 
-/* Needs attention: pending longest (Submitted / Under Review, oldest update first) */
 $waiting = [];
 $res = mysqli_query($conn,
     "SELECT p.id, p.title, p.status, u.id AS student_id, u.full_name AS student_name,
@@ -117,7 +109,6 @@ if ($res) {
     }
 }
 
-/* Recent activity feed (merged from 4 sources) */
 $events = [];
 $collect = function ($sql, $icon, $make_text) use ($conn, &$events) {
     $r = mysqli_query($conn, $sql);
@@ -152,7 +143,6 @@ if (milestones_tables_ready($conn)) {
 usort($events, fn($a, $b) => $b['at'] <=> $a['at']);
 $events = array_slice($events, 0, 8);
 
-/* Donut geometry */
 $donut_total = max(1, array_sum($by_status));
 $circ = 2 * M_PI * 54;
 $donut_offset = 0;
@@ -186,7 +176,6 @@ $donut_offset = 0;
         <a href="projects.php">Manage Projects</a>
     </div>
 
-    <!-- Stats row 1 -->
     <div class="stats">
         <div class="stat-card">
             <h3>Students</h3>
@@ -206,7 +195,6 @@ $donut_offset = 0;
         </div>
     </div>
 
-    <!-- Stats row 2: outcomes -->
     <div class="stats">
         <div class="stat-card">
             <h3 style="color:var(--st-progress);">Under Review</h3>
@@ -226,7 +214,6 @@ $donut_offset = 0;
         </div>
     </div>
 
-    <!-- Charts -->
     <div class="adm-grid">
         <div class="adm-card">
             <h3>Projects by Status</h3>
@@ -302,7 +289,6 @@ $donut_offset = 0;
         </div>
     </div>
 
-    <!-- Needs attention -->
     <div class="adm-card" style="margin-bottom:22px;">
         <h3><i class="ti ti-alert-triangle"></i> Needs Attention</h3>
         <div class="adm-grid" style="margin-bottom:0;">
@@ -356,7 +342,6 @@ $donut_offset = 0;
         </div>
     </div>
 
-    <!-- Recent activity -->
     <div class="adm-card">
         <h3><i class="ti ti-clock"></i> Recent Activity</h3>
         <?php if (empty($events)): ?>

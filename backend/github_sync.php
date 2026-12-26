@@ -1,20 +1,9 @@
 <?php
-// ============================================================
-// GitHub Level-1 sync — public API polling + daily cache.
-// No API key needed for public repos. See:
-//   database/migration_github_level1.sql  (run once)
-// Functions-only file: safe to include from any page / CLI.
-// ============================================================
 
-const GITHUB_SYNC_DAYS         = 90;   // how far back commits are fetched
-const GITHUB_AUTO_SYNC_SECONDS = 3600; // auto re-sync at most once per hour
-const GITHUB_MAX_PAGES         = 3;    // 3 × 100 commits max per sync
+const GITHUB_SYNC_DAYS         = 90;
+const GITHUB_AUTO_SYNC_SECONDS = 3600;
+const GITHUB_MAX_PAGES         = 3;
 
-/**
- * Parse a GitHub repo URL into ['owner' => ..., 'repo' => ...], or null.
- * Accepts https://github.com/owner/repo(.git), www.github.com/...,
- * github.com/owner/repo and plain owner/repo.
- */
 function github_parse_repo($url)
 {
     $url = trim((string)$url);
@@ -57,10 +46,6 @@ function github_parse_repo($url)
     return ['owner' => $owner, 'repo' => $repo];
 }
 
-/**
- * GET a JSON URL from the GitHub API. Returns decoded data or null.
- * $error / $status are set by reference (HTTP status code, error text).
- */
 function github_fetch_json($url, &$error = null, &$status = null)
 {
     $error  = null;
@@ -83,7 +68,7 @@ function github_fetch_json($url, &$error = null, &$status = null)
             $error = curl_error($ch);
         }
         $status = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-        // curl_close() is a no-op since PHP 8.0 — handle is freed automatically.
+
     } else {
         $ctx = stream_context_create(['http' => [
             'method'        => 'GET',
@@ -113,7 +98,6 @@ function github_fetch_json($url, &$error = null, &$status = null)
     return $data;
 }
 
-/** Group API commit entries by UTC date: ['2026-12-01' => 5, ...] */
 function github_group_commits_by_date(array $commits)
 {
     $grouped = [];
@@ -135,7 +119,6 @@ function github_group_commits_by_date(array $commits)
     return $grouped;
 }
 
-/** Has the level-1 migration been run? (cached per-request) */
 function github_tables_ready($conn)
 {
     static $ready = null;
@@ -169,7 +152,6 @@ function github_tables_ready($conn)
     return $ready;
 }
 
-/** True when a project has a GitHub link and its cache is >1h old (or missing). */
 function github_needs_sync(array $project)
 {
     if (empty($project['git_link']) || github_parse_repo($project['git_link']) === null) {
@@ -181,11 +163,6 @@ function github_needs_sync(array $project)
     return (time() - strtotime($project['github_last_sync'])) > GITHUB_AUTO_SYNC_SECONDS;
 }
 
-/**
- * Sync one project from the GitHub API into github_activity + project stats.
- * Returns ['ok' => bool, 'message' => string]. On any API failure the old
- * cache is kept untouched. $fetcher is injectable for testing.
- */
 function github_sync_project($conn, array $project, $fetcher = null)
 {
     $fetcher = $fetcher ?: 'github_fetch_json';
@@ -224,7 +201,6 @@ function github_sync_project($conn, array $project, $fetcher = null)
         }
     }
 
-    // Contributors — best effort, never blocks the sync.
     $contributors = null;
     $err = null; $status = 0;
     $data = $fetcher($base . '/contributors?per_page=100', $err, $status);
@@ -307,10 +283,6 @@ function github_sync_project($conn, array $project, $fetcher = null)
     ];
 }
 
-/**
- * Zero-filled daily series for the last $days days (date ascending).
- * Returns ['commits' => [date=>n], 'submissions' => [date=>n]].
- */
 function github_get_activity($conn, $project_id, $days = 30)
 {
     $project_id = (int)$project_id;
@@ -361,10 +333,6 @@ function github_get_activity($conn, $project_id, $days = 30)
     return ['commits' => $commits, 'submissions' => $submissions];
 }
 
-/**
- * Stats + health from a zero-filled series (expects up to 90 days of data).
- * Health = heartbeat state: active (≤2d) / slow (3–6d) / flatline (≥7d) / none.
- */
 function github_compute_stats(array $commitsByDate, array $submissionsByDate = [])
 {
     $today = gmdate('Y-m-d');
@@ -401,14 +369,13 @@ function github_compute_stats(array $commitsByDate, array $submissionsByDate = [
         return $c;
     };
 
-    // Streak: consecutive commit days; today allowed to be empty if yesterday worked.
     $streak = 0;
     $keys = array_reverse($dates);
     foreach ($keys as $i => $d) {
         if (($commitsByDate[$d] ?? 0) > 0) {
             $streak++;
         } elseif ($i === 0 && $streak === 0) {
-            continue; // today not yet — start counting from yesterday
+            continue;
         } else {
             break;
         }

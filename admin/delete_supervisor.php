@@ -1,7 +1,6 @@
 <?php
 require_once "../backend/admin_check.php";
 require_once "../db.php";
-/** @var mysqli $conn */
 
 $supervisor_id = intval($_GET['id'] ?? 0);
 if ($supervisor_id <= 0) {
@@ -9,7 +8,6 @@ if ($supervisor_id <= 0) {
     exit();
 }
 
-// Fetch supervisor info for confirmation display
 $sql = "SELECT full_name, email FROM users WHERE id = ? AND role = 'supervisor'";
 $stmt = mysqli_prepare($conn, $sql);
 mysqli_stmt_bind_param($stmt, "i", $supervisor_id);
