@@ -251,7 +251,7 @@ a { color: inherit; text-decoration: none; }
 .site-footer {
     border-top: 1px solid var(--border);
     padding: 28px 24px;
-    background: var(--ov-a50);
+    background: var(--navbar);
 }
 .footer-inner {
     max-width: 1120px; margin: 0 auto;
