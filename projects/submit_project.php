@@ -75,15 +75,14 @@ $error = htmlspecialchars($_GET['error'] ?? '');
 
             <div class="field-group">
                 <label for="git_link">
-                    Repository / Git Link
-                    <span class="optional-tag">Optional</span>
+                    Repository / Git Link <span class="required">*</span>
                 </label>
                 <div class="input-with-icon">
                     <span class="input-icon"><i class="ti ti-link"></i></span>
-                    <input type="url" id="git_link" name="git_link"
+                    <input type="url" id="git_link" name="git_link" required
                            placeholder="https://github.com/your-username/your-repo">
                 </div>
-                <p class="field-hint">Paste your GitHub, GitLab, or Bitbucket repository URL.</p>
+                <p class="field-hint">Required. Paste your public GitHub repository URL — your supervisor will track your commits from it.</p>
             </div>
 
             <div class="field-group">

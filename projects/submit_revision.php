@@ -3,6 +3,7 @@
 require_once __DIR__ . "/../account/auth_check.php";
 require_once __DIR__ . "/../db.php";
 require_once __DIR__ . "/../backend/notifications.php";
+require_once __DIR__ . "/../backend/github_sync.php";
 
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     header("Location: view_project.php");
@@ -32,10 +33,13 @@ if ($project_id <= 0 || $title === "" || $description === "") {
 if (!in_array($category, $allowed_categories, true)) {
     die("Please select a valid project category.");
 }
-if ($git_link !== "" && !filter_var($git_link, FILTER_VALIDATE_URL)) {
-    die("Please enter a valid URL for the repository link, or leave it empty.");
+if ($git_link === "") {
+    die("Please add your GitHub repository link. It is required so your supervisor can track your progress.");
 }
-$git_value = $git_link !== "" ? $git_link : null;
+if (!filter_var($git_link, FILTER_VALIDATE_URL) || github_parse_repo($git_link) === null) {
+    die("Please enter a valid GitHub repository link (e.g. https://github.com/username/repository).");
+}
+$git_value = $git_link;
 
 $sql = "SELECT id, status, title
         FROM projects

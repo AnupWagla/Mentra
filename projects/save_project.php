@@ -2,6 +2,7 @@
 require_once __DIR__ . "/../account/auth_check.php";
 require_once __DIR__ . "/../db.php";
 require_once __DIR__ . "/../backend/notifications.php";
+require_once __DIR__ . "/../backend/github_sync.php";
 
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     header("Location: submit_project.php");
@@ -24,8 +25,12 @@ if ($title === "" || $category === "" || $description === "") {
     exit();
 }
 
-if ($git_link !== "" && !filter_var($git_link, FILTER_VALIDATE_URL)) {
-    header("Location: submit_project.php?error=" . urlencode("Please enter a valid URL for the repository link."));
+if ($git_link === "") {
+    header("Location: submit_project.php?error=" . urlencode("Please add your GitHub repository link. It is required so your supervisor can track your progress."));
+    exit();
+}
+if (!filter_var($git_link, FILTER_VALIDATE_URL) || github_parse_repo($git_link) === null) {
+    header("Location: submit_project.php?error=" . urlencode("Please enter a valid GitHub repository link (e.g. https://github.com/username/repository)."));
     exit();
 }
 

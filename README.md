@@ -119,7 +119,7 @@ FLUSH PRIVILEGES;
 
 ## 🎓 How to use it
 
-**Student:** Register → *Submit New Project* (optional: public GitHub repo link + file) →
+**Student:** Register → *Submit New Project* (public GitHub repo link **required** + optional file) →
 open the project to add **🎯 milestones**, tick them done, write your **🗓️ weekly log**,
 and **🤝 request meetings**. If your supervisor asks for changes (or rejects), use
 **Submit Revision ↻** on the project page to edit everything and resubmit.

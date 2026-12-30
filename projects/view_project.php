@@ -135,8 +135,8 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
             <label for="rev-description">Description</label>
             <textarea id="rev-description" name="description" rows="6" required placeholder="Update your project description here..."><?php echo htmlspecialchars($project['description']); ?></textarea>
 
-            <label for="rev-git">Repository / Git Link (optional)</label>
-            <input type="url" id="rev-git" name="git_link" placeholder="https://github.com/your-username/your-repo" value="<?php echo htmlspecialchars($project['git_link'] ?? ''); ?>">
+            <label for="rev-git">Repository / Git Link *</label>
+            <input type="url" id="rev-git" name="git_link" required placeholder="https://github.com/your-username/your-repo" value="<?php echo htmlspecialchars($project['git_link'] ?? ''); ?>">
 
             <label for="rev-file">New File (optional — upload a revised document)</label>
             <input type="file" id="rev-file" name="project_file" accept=".pdf,.doc,.docx,.zip,.rar,.txt,.ppt,.pptx">
