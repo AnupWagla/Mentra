@@ -2,8 +2,7 @@
 
 Mentra is a web app for colleges to manage student projects: students submit projects,
 an admin assigns a supervisor, the supervisor gives feedback, and everyone can track
-progress — including live GitHub activity, milestones, deadlines, weekly logs, and
-meeting requests.
+progress — including live GitHub activity, weekly logs, and meeting requests.
 
 Built by **Anup & Faijur** (4th semester college project). Pure PHP + MySQL — no
 framework, no build step.
@@ -17,11 +16,9 @@ framework, no build step.
 - **🐙 GitHub tracking:** paste a *public* repo link and Mentra syncs commit activity —
   a heartbeat/ECG chart (active days, streaks, last commit), with a red "flatline"
   warning when a student has done no work for 7+ days
-- **🎯 Milestones & progress:** checklist with due dates, automatic % progress bar +
-  progress-over-time chart; project deadline is set by supervisor/admin only
 - **🗓️ Weekly log:** student's weekly diary (work done / problems / next week)
 - **🤝 Meeting requests:** student requests, supervisor approves/rejects/completes
-- **🔔 Notifications:** bell with unread count (feedback, deadlines, flatline, …)
+- **🔔 Notifications:** bell with unread count (feedback, flatline, …)
 
 ## 📸 Screenshots
 
@@ -31,7 +28,7 @@ framework, no build step.
 ### Student dashboard & project page
 ![Student dashboard](screenshots/student-dashboard.png)
 
-![Student project with GitHub heartbeat, milestones and deadline](screenshots/student-project.png)
+![Student project with GitHub heartbeat](screenshots/student-project.png)
 
 ### Supervisor dashboard & project review
 ![Supervisor dashboard with assigned student cards](screenshots/supervisor-dashboard.png)
@@ -71,8 +68,8 @@ If you use XAMPP, put the `Mentra` folder inside the XAMPP `htdocs` folder
 
 > **Upgrading an older database instead?** Import `mentra.sql` is for fresh installs.
 > For an existing DB, run the files in `database/` in this order:
-> `migration_github_level1.sql` → `migration_milestones.sql` →
-> `migration_notifications.sql` → `migration_weekly_log.sql` →
+> `migration_github_level1.sql` → `migration_notifications.sql` →
+> `migration_weekly_log.sql` →
 > `migration_meetings.sql` → `migration_feedback_status.sql`
 > (each is safe to re-run).
 
@@ -120,13 +117,13 @@ FLUSH PRIVILEGES;
 ## 🎓 How to use it
 
 **Student:** Register → *Submit New Project* (public GitHub repo link **required** + optional file) →
-open the project to add **🎯 milestones**, tick them done, write your **🗓️ weekly log**,
+open the project to write your **🗓️ weekly log**,
 and **🤝 request meetings**. If your supervisor asks for changes (or rejects), use
 **Submit Revision ↻** on the project page to edit everything and resubmit.
 
-**Supervisor:** Your assigned students appear on your dashboard as cards (progress,
-deadline, GitHub heartbeat, latest feedback). Open a project to set its **deadline**,
-add milestones, see weekly logs, respond to meeting requests, and **Give Feedback**.
+**Supervisor:** Your assigned students appear on your dashboard as cards (GitHub
+heartbeat, latest feedback). Open a project to see weekly logs, respond to
+meeting requests, and **Give Feedback**.
 
 **Admin:** Create/manage supervisors and students, assign supervisors to projects
 (*Projects → Manage Assignment*), and on any student/supervisor detail page use the
@@ -150,8 +147,8 @@ Mentra/
 ├── supervisor/              # supervisor dashboard + review pages
 ├── admin/                   # admin panel (students, supervisors, projects)
 ├── projects/                # submit / view / revise projects
-├── backend/                 # actions + libraries (GitHub sync, milestones,
-│                            #   notifications, meetings, weekly log, account tools)
+├── backend/                 # actions + libraries (GitHub sync, notifications,
+│                            #   meetings, weekly log, account tools)
 ├── database/                # mentra.sql (full fresh-install dump) + migration_*.sql
 ├── notifications.php        # 🔔 notifications page
 ├── feedback.php             # supervisor feedback form

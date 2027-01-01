@@ -30,14 +30,14 @@
             <div class="hero-inner">
                 <p class="eyebrow">Project supervision, simplified</p>
                 <h1>Manage academic projects with <span class="highlight">clarity.</span></h1>
-                <p class="hero-sub">Mentra brings students and supervisors together in one place to plan work, track milestones, and share feedback without the chaos.</p>
+                <p class="hero-sub">Mentra brings students and supervisors together in one place to plan work, keep weekly logs, and share feedback without the chaos.</p>
                 <div class="hero-actions">
                     <a href="account/register.php" class="btn btn-primary btn-lg">Get started</a>
                     <a href="account/login.php" class="btn btn-outline btn-lg">I have an account</a>
                 </div>
                 <div class="hero-meta">
                     <span><i class="ti ti-circle-check"></i>Built for students & supervisors</span>
-                    <span><i class="ti ti-circle-check"></i>Track every milestone</span>
+                    <span><i class="ti ti-circle-check"></i>Track progress week by week</span>
                     <span><i class="ti ti-circle-check"></i>Clear, timely feedback</span>
                 </div>
             </div>
@@ -58,7 +58,7 @@
                 <div class="feature-card">
                     <div class="feature-icon"><i class="ti ti-chart-line"></i></div>
                     <h3>Progress tracking</h3>
-                    <p>Monitor milestones at a glance so students and supervisors always know what's next.</p>
+                    <p>See GitHub activity, weekly logs and feedback at a glance so students and supervisors always know what's next.</p>
                 </div>
                 <div class="feature-card">
                     <div class="feature-icon"><i class="ti ti-messages"></i></div>

@@ -3,7 +3,6 @@
 require_once "supervisor_check.php";
 require_once "../db.php";
 require_once "../backend/github_ui.php";
-require_once "../backend/milestone_ui.php";
 require_once "../backend/notifications.php";
 require_once "../backend/weekly_log.php";
 require_once "../backend/meetings.php";
@@ -129,7 +128,6 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
 <main class="container">
 
     <?php echo mentra_github_flash(); ?>
-    <?php echo mentra_milestone_flash(); ?>
     <?php echo mentra_weekly_log_flash(); ?>
     <?php echo mentra_meeting_flash(); ?>
 
@@ -251,14 +249,6 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
         'return_to' => 'supervisor_view',
         'can_sync'  => true,
         'auto_sync' => true,
-    ]); ?>
-
-    <?php echo mentra_render_milestones_card($conn, $project, [
-        'range'      => $gh_range,
-        'return_to'  => 'supervisor_view',
-        'can_manage' => true,
-        'can_delete' => false,
-        'can_deadline' => true,
     ]); ?>
 
     <?php echo mentra_render_weekly_log_card($conn, $project, [

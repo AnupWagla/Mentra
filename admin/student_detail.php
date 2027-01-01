@@ -2,7 +2,6 @@
 require_once "../backend/admin_check.php";
 require_once "../db.php";
 require_once "../backend/github_ui.php";
-require_once "../backend/milestone_ui.php";
 require_once "../backend/weekly_log.php";
 require_once "../backend/meetings.php";
 require_once "../backend/admin_account.php";
@@ -120,7 +119,6 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
     </div>
 
     <?php echo mentra_github_flash(); ?>
-    <?php echo mentra_milestone_flash(); ?>
     <?php echo mentra_weekly_log_flash(); ?>
     <?php echo mentra_meeting_flash(); ?>
     <?php echo mentra_admin_account_flash(); ?>
@@ -217,16 +215,6 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
                     'student_id' => $student_id,
                     'can_sync'  => true,
                     'auto_sync' => false,
-                ]); ?>
-
-                <?php echo mentra_render_milestones_card($conn, $proj, [
-                    'range'      => $gh_range,
-                    'range_url'  => '?id=' . $student_id . '&range=',
-                    'return_to'  => 'student_detail',
-                    'student_id' => $student_id,
-                    'can_manage' => true,
-                    'can_delete' => true,
-                    'can_deadline' => true,
                 ]); ?>
 
                 <?php echo mentra_render_weekly_log_card($conn, $proj, [

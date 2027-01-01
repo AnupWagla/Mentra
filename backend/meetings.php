@@ -1,13 +1,24 @@
 <?php
 
-require_once __DIR__ . '/milestones.php';
-
 function meeting_can_respond($conn, array $project, $role, $user_id)
 {
-    if ($role === 'student') {
-        return false;
+    if ($role === 'admin') {
+        return true;
     }
-    return milestone_can_manage($conn, $project, $role, $user_id);
+    if ($role === 'supervisor') {
+        $stmt = mysqli_prepare($conn,
+            "SELECT id FROM supervisor_assignments WHERE project_id = ? AND supervisor_id = ?");
+        if (!$stmt) {
+            return false;
+        }
+        $pid = (int)$project['id'];
+        mysqli_stmt_bind_param($stmt, 'ii', $pid, $user_id);
+        mysqli_stmt_execute($stmt);
+        $allowed = mysqli_fetch_row(mysqli_stmt_get_result($stmt)) !== null;
+        mysqli_stmt_close($stmt);
+        return $allowed;
+    }
+    return false;
 }
 
 function meetings_tables_ready($conn)

@@ -1,7 +1,5 @@
 <?php
 
-require_once __DIR__ . '/milestones.php';
-
 function weekly_log_tables_ready($conn)
 {
     static $ready = null;

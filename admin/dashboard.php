@@ -3,7 +3,6 @@
 require_once "../backend/admin_check.php";
 require_once "../db.php";
 require_once "../backend/github_sync.php";
-require_once "../backend/milestones.php";
 
 $one = function ($sql) use ($conn) {
     $r = mysqli_query($conn, $sql);
@@ -82,20 +81,6 @@ if ($res) {
     }
 }
 
-$overdue = [];
-if (milestones_tables_ready($conn)) {
-    $res = mysqli_query($conn,
-        "SELECT p.id, p.title, p.deadline, u.id AS student_id, u.full_name AS student_name
-         FROM projects p JOIN users u ON u.id = p.student_id
-         WHERE p.deadline IS NOT NULL AND p.deadline < CURDATE() AND p.status <> 'Approved'
-         ORDER BY p.deadline ASC LIMIT 6");
-    if ($res) {
-        while ($row = mysqli_fetch_assoc($res)) {
-            $overdue[] = $row;
-        }
-    }
-}
-
 $waiting = [];
 $res = mysqli_query($conn,
     "SELECT p.id, p.title, p.status, u.id AS student_id, u.full_name AS student_name,
@@ -133,13 +118,6 @@ $collect("SELECT f.created_at AS event_at, p.title, f.status, u.full_name, p.stu
           FROM feedback f JOIN projects p ON p.id = f.project_id JOIN users u ON u.id = f.supervisor_id
           ORDER BY f.created_at DESC LIMIT 8",
     '<i class="ti ti-message"></i>', fn($r) => "Feedback on “{$r['title']}” ({$r['status']}) by {$r['full_name']}");
-if (milestones_tables_ready($conn)) {
-    $collect("SELECT m.completed_at AS event_at, m.title AS milestone_title, p.title, u.full_name, u.id AS student_id
-              FROM milestones m JOIN projects p ON p.id = m.project_id JOIN users u ON u.id = p.student_id
-              WHERE m.is_done = 1 AND m.completed_at IS NOT NULL
-              ORDER BY m.completed_at DESC LIMIT 8",
-        '<i class="ti ti-target"></i>', fn($r) => "Milestone “{$r['milestone_title']}” done on “{$r['title']}”");
-}
 usort($events, fn($a, $b) => $b['at'] <=> $a['at']);
 $events = array_slice($events, 0, 8);
 
@@ -309,22 +287,7 @@ $donut_offset = 0;
                 <?php endif; ?>
             </div>
             <div>
-                <h4 class="adm-sub"><i class="ti ti-clock"></i> Overdue deadlines</h4>
-                <?php if (empty($overdue)): ?>
-                    <p class="adm-empty">No overdue deadlines.</p>
-                <?php else: ?>
-                <ul class="adm-list">
-                    <?php foreach ($overdue as $o): ?>
-                    <li>
-                        <span><a href="student_detail.php?id=<?php echo (int)$o['student_id']; ?>"><?php echo htmlspecialchars($o['title']); ?></a>
-                        <small><?php echo htmlspecialchars($o['student_name']); ?></small></span>
-                        <strong class="adm-warn">due <?php echo date('d M Y', strtotime($o['deadline'])); ?></strong>
-                    </li>
-                    <?php endforeach; ?>
-                </ul>
-                <?php endif; ?>
-
-                <h4 class="adm-sub" style="margin-top:20px;"><i class="ti ti-hourglass"></i> Waiting longest for review</h4>
+                <h4 class="adm-sub"><i class="ti ti-hourglass"></i> Waiting longest for review</h4>
                 <?php if (empty($waiting)): ?>
                     <p class="adm-empty">Nothing waiting for review.</p>
                 <?php else: ?>

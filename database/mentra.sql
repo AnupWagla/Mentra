@@ -33,7 +33,6 @@ CREATE TABLE `projects` (
   `github_last_commit_message` varchar(255) DEFAULT NULL,
   `github_commits_30d` int(11) NOT NULL DEFAULT 0,
   `github_contributors` int(11) DEFAULT NULL,
-  `deadline` date DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -132,17 +131,6 @@ CREATE TABLE `notifications` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-CREATE TABLE `milestones` (
-  `id` int(11) NOT NULL,
-  `project_id` int(11) NOT NULL,
-  `title` varchar(255) NOT NULL,
-  `description` text DEFAULT NULL,
-  `due_date` date DEFAULT NULL,
-  `is_done` tinyint(1) NOT NULL DEFAULT 0,
-  `completed_at` datetime DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
 ALTER TABLE `feedback`
   ADD PRIMARY KEY (`id`),
   ADD KEY `project_id` (`project_id`),
@@ -169,11 +157,6 @@ ALTER TABLE `meetings`
   ADD KEY `idx_meetings_project` (`project_id`),
   ADD KEY `idx_meetings_status` (`project_id`,`status`);
 
-ALTER TABLE `milestones`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idx_milestones_project` (`project_id`),
-  ADD KEY `idx_milestones_project_done` (`project_id`,`is_done`);
-
 ALTER TABLE `projects`
   ADD PRIMARY KEY (`id`),
   ADD KEY `student_id` (`student_id`);
@@ -196,9 +179,6 @@ ALTER TABLE `feedback`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 ALTER TABLE `github_activity`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1;
-
-ALTER TABLE `milestones`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1;
 
 ALTER TABLE `weekly_logs`
@@ -231,9 +211,6 @@ ALTER TABLE `projects`
 
 ALTER TABLE `github_activity`
   ADD CONSTRAINT `github_activity_ibfk_1` FOREIGN KEY (`project_id`) REFERENCES `projects` (`id`) ON DELETE CASCADE;
-
-ALTER TABLE `milestones`
-  ADD CONSTRAINT `milestones_ibfk_1` FOREIGN KEY (`project_id`) REFERENCES `projects` (`id`) ON DELETE CASCADE;
 
 ALTER TABLE `weekly_logs`
   ADD CONSTRAINT `weekly_logs_ibfk_1` FOREIGN KEY (`project_id`) REFERENCES `projects` (`id`) ON DELETE CASCADE,

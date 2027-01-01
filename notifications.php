@@ -30,9 +30,7 @@ $type_icons = [
     'revision'       => '<i class="ti ti-pencil"></i>',
     'new_project'    => '<i class="ti ti-folder"></i>',
     'assignment'     => '<i class="ti ti-school"></i>',
-    'milestone'      => '<i class="ti ti-target"></i>',
     'github_flatline' => '<i class="ti ti-activity"></i>',
-    'deadline'       => '<i class="ti ti-clock"></i>',
     'weekly_log'     => '<i class="ti ti-calendar"></i>',
     'meeting'        => '<i class="ti ti-users"></i>',
 ];
@@ -109,7 +107,7 @@ $type_icons = [
     <?php if (!notifications_tables_ready($conn)): ?>
         <div class="empty-state"><span class="big">⚠</span>Notifications are not set up yet. Run <code>database/migration_notifications.sql</code> in phpMyAdmin.</div>
     <?php elseif (empty($items)): ?>
-        <div class="empty-state"><span class="big"><i class="ti ti-bell"></i></span>No notifications yet.<br>Feedback, deadlines and GitHub activity alerts will appear here.</div>
+        <div class="empty-state"><span class="big"><i class="ti ti-bell"></i></span>No notifications yet.<br>Feedback and GitHub activity alerts will appear here.</div>
     <?php else: ?>
         <div class="notif-list">
             <?php foreach ($items as $n): ?>

@@ -2,7 +2,6 @@
 require_once __DIR__ . "/supervisor_check.php";
 require_once __DIR__ . "/../db.php";
 require_once __DIR__ . "/../backend/github_ui.php";
-require_once __DIR__ . "/../backend/milestone_ui.php";
 require_once __DIR__ . "/../backend/notifications.php";
 require_once __DIR__ . "/../backend/weekly_log.php";
 require_once __DIR__ . "/../backend/meetings.php";
@@ -23,12 +22,10 @@ $pending_review  = sv_count($conn, "SELECT COUNT(*) FROM projects JOIN superviso
 $revision_req    = sv_count($conn, "SELECT COUNT(*) FROM projects JOIN supervisor_assignments sa ON projects.id = sa.project_id WHERE sa.supervisor_id = ? AND projects.status = 'Revision Required'", $supervisor_id);
 $approved        = sv_count($conn, "SELECT COUNT(*) FROM projects JOIN supervisor_assignments sa ON projects.id = sa.project_id WHERE sa.supervisor_id = ? AND projects.status = 'Approved'", $supervisor_id);
 
-$dlCol = milestones_tables_ready($conn) ? "p.deadline," : "NULL AS deadline,";
 $ghCols = github_tables_ready($conn)
     ? "p.github_last_commit_at, p.github_last_commit_message, p.git_link,"
     : "NULL AS github_last_commit_at, NULL AS github_last_commit_message, NULL AS git_link,";
 $sql = "SELECT
-            {$dlCol}
             {$ghCols}
             p.id, p.title, p.category, p.status, p.updated_at,
             u.full_name AS student_name, u.email AS student_email,
@@ -151,7 +148,6 @@ $filter_active = $status_filter !== 'All' || $q !== '';
                         "💓 Flatline: {$p['student_name']} has no GitHub activity for "
                         . (int)$gh_stats['days_since_active'] . " days on “{$p['title']}”.");
                 }
-                $ms_prog = milestones_progress($conn, (int)$p['id']);
                 $wl_latest = weekly_log_latest($conn, (int)$p['id']);
                 $mt_pending = meetings_pending_count($conn, (int)$p['id']);
 
@@ -182,12 +178,6 @@ $filter_active = $status_filter !== 'All' || $q !== '';
                     <div class="sv-project">
                         <strong><?= htmlspecialchars($p['title']) ?></strong>
                         <?php if ($p['category']): ?><span class="sv-cat"><?= htmlspecialchars($p['category']) ?></span><?php endif; ?>
-                    </div>
-
-                    <?php echo mentra_progress_bar($ms_prog['percent']); ?>
-                    <div class="sv-progress-row">
-                        <span><i class="ti ti-target"></i> <strong style="color:var(--accent);"><?= (int)$ms_prog['percent'] ?>%</strong> · <?= (int)$ms_prog['done'] ?>/<?= (int)$ms_prog['total'] ?> milestones</span>
-                        <?= mentra_deadline_badge($p, $ms_prog['percent']) ?>
                     </div>
 
                     <div class="sv-chips">

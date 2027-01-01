@@ -14,11 +14,6 @@ $title       = trim($_POST["title"]       ?? "");
 $category    = trim($_POST["category"]    ?? "");
 $description = trim($_POST["description"] ?? "");
 $git_link    = trim($_POST["git_link"]    ?? "");
-$deadline    = trim($_POST["deadline"]    ?? "");
-
-if (($_SESSION['role'] ?? '') === 'student') {
-    $deadline = '';
-}
 
 if ($title === "" || $category === "" || $description === "") {
     header("Location: submit_project.php?error=" . urlencode("Please fill in all required fields."));
@@ -32,16 +27,6 @@ if ($git_link === "") {
 if (!filter_var($git_link, FILTER_VALIDATE_URL) || github_parse_repo($git_link) === null) {
     header("Location: submit_project.php?error=" . urlencode("Please enter a valid GitHub repository link (e.g. https://github.com/username/repository)."));
     exit();
-}
-
-$deadline_value = null;
-if ($deadline !== "") {
-    $dt = DateTimeImmutable::createFromFormat('Y-m-d', $deadline);
-    if ($dt === false || $dt->format('Y-m-d') !== $deadline) {
-        header("Location: submit_project.php?error=" . urlencode("Please enter a valid deadline date or leave it empty."));
-        exit();
-    }
-    $deadline_value = $deadline;
 }
 
 $file_name = null;
@@ -69,29 +54,13 @@ if (isset($_FILES['project_file']) && $_FILES['project_file']['error'] === UPLOA
     }
 }
 
-$has_deadline_col = false;
-$col_check = mysqli_query($conn, "SHOW COLUMNS FROM projects LIKE 'deadline'");
-if ($col_check && mysqli_num_rows($col_check) > 0) {
-    $has_deadline_col = true;
+$sql  = "INSERT INTO projects (student_id, title, description, category, git_link)
+         VALUES (?, ?, ?, ?, ?)";
+$stmt = mysqli_prepare($conn, $sql);
+if (!$stmt) {
+    exit("Database error: " . mysqli_error($conn));
 }
-
-if ($has_deadline_col) {
-    $sql  = "INSERT INTO projects (student_id, title, description, category, git_link, deadline)
-             VALUES (?, ?, ?, ?, ?, ?)";
-    $stmt = mysqli_prepare($conn, $sql);
-    if (!$stmt) {
-        exit("Database error: " . mysqli_error($conn));
-    }
-    mysqli_stmt_bind_param($stmt, "isssss", $student_id, $title, $description, $category, $git_link, $deadline_value);
-} else {
-    $sql  = "INSERT INTO projects (student_id, title, description, category, git_link)
-             VALUES (?, ?, ?, ?, ?)";
-    $stmt = mysqli_prepare($conn, $sql);
-    if (!$stmt) {
-        exit("Database error: " . mysqli_error($conn));
-    }
-    mysqli_stmt_bind_param($stmt, "issss", $student_id, $title, $description, $category, $git_link);
-}
+mysqli_stmt_bind_param($stmt, "issss", $student_id, $title, $description, $category, $git_link);
 
 if (!mysqli_stmt_execute($stmt)) {
     $err = mysqli_stmt_error($stmt);

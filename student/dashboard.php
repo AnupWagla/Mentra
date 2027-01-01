@@ -2,7 +2,6 @@
 require_once __DIR__ . "/../account/auth_check.php";
 require_once __DIR__ . "/../db.php";
 require_once __DIR__ . "/../backend/github_ui.php";
-require_once __DIR__ . "/../backend/milestone_ui.php";
 require_once __DIR__ . "/../backend/notifications.php";
 require_once __DIR__ . "/../backend/weekly_log.php";
 
@@ -70,7 +69,6 @@ $revision_required = count(array_filter($projects, fn($p) => in_array($p['status
     </div>
 
     <?php echo mentra_github_flash(); ?>
-    <?php echo mentra_milestone_flash(); ?>
 
     <div class="stats">
         <div class="stat-card">
@@ -163,17 +161,6 @@ $revision_required = count(array_filter($projects, fn($p) => in_array($p['status
                         'can_sync'  => true,
                         'return_to' => 'student_dashboard',
                     ]); ?>
-
-                    <?php
-
-                    $ms_prog_live = milestones_progress($conn, (int)$project['id']);
-                    $dl_status = milestone_deadline_status($project, $ms_prog_live['percent']);
-                    if (in_array($dl_status['state'], ['overdue', 'due_soon'], true)) {
-                        notify_once_per_day($conn, $user_id, (int)$project['id'], 'deadline',
-                            "⏰ {$dl_status['label']} — “{$project['title']}”");
-                    }
-                    echo mentra_render_milestone_mini($conn, $project);
-                    ?>
 
                     <?php if ($latest_feedback): ?>
                         <div class="feedback-preview">

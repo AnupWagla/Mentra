@@ -57,7 +57,9 @@ if (($_SESSION['role'] ?? '') !== 'student' || (int)$project['student_id'] !== $
 }
 
 if ($action === 'save') {
-    $week_start = milestone_valid_date($_POST['week_start'] ?? '');
+    $week_start_raw = trim((string)($_POST['week_start'] ?? ''));
+    $week_start_dt = $week_start_raw !== '' ? DateTimeImmutable::createFromFormat('Y-m-d', $week_start_raw) : false;
+    $week_start = ($week_start_dt !== false && $week_start_dt->format('Y-m-d') === $week_start_raw) ? $week_start_raw : false;
     $work_done  = trim($_POST['work_done'] ?? '');
     $problems   = trim($_POST['problems'] ?? '');
     $next_week  = trim($_POST['next_week'] ?? '');
