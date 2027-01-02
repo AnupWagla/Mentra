@@ -10,6 +10,10 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     exit();
 }
 
+if (empty($_POST) && empty($_FILES) && (int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
+    die("File is too large. Maximum size is 10 MB. Please go back and try with a smaller file.");
+}
+
 if ($_SESSION["role"] !== "student") {
     die("Access denied.");
 }
@@ -65,7 +69,12 @@ if (!in_array($project["status"], ['Revision Required', 'Rejected'], true)) {
 $file_name = null;
 if (isset($_FILES['project_file']) && $_FILES['project_file']['error'] !== UPLOAD_ERR_NO_FILE) {
     if ($_FILES['project_file']['error'] !== UPLOAD_ERR_OK) {
-        die("File upload failed. Please try again without a file, or with a smaller file.");
+        $up_error = $_FILES['project_file']['error'];
+        $msg = ($up_error === UPLOAD_ERR_INI_SIZE || $up_error === UPLOAD_ERR_FORM_SIZE || $up_error === UPLOAD_ERR_PARTIAL)
+            ? "File is too large. Maximum size is 10 MB."
+            : "File upload failed. Please try again without a file, or with a smaller file.";
+        header("Location: view_project.php?id={$project_id}&error=" . urlencode($msg));
+        exit();
     }
     $upload_dir  = __DIR__ . "/../uploads/projects/";
     $original    = basename($_FILES['project_file']['name']);
@@ -73,14 +82,17 @@ if (isset($_FILES['project_file']) && $_FILES['project_file']['error'] !== UPLOA
     $allowed_ext = ['pdf', 'doc', 'docx', 'zip', 'rar', 'txt', 'ppt', 'pptx'];
 
     if (!in_array($ext, $allowed_ext)) {
-        die("Invalid file type. Allowed: PDF, DOC, DOCX, ZIP, RAR, TXT, PPT, PPTX.");
+        header("Location: view_project.php?id={$project_id}&error=" . urlencode("Invalid file type. Allowed: PDF, DOC, DOCX, ZIP, RAR, TXT, PPT, PPTX."));
+        exit();
     }
     if ($_FILES['project_file']['size'] > 10 * 1024 * 1024) {
-        die("File is too large. Maximum size is 10 MB.");
+        header("Location: view_project.php?id={$project_id}&error=" . urlencode("File is too large. Maximum size is 10 MB."));
+        exit();
     }
     $file_name = time() . "_" . $student_id . "_" . preg_replace('/[^a-zA-Z0-9._-]/', '_', $original);
     if (!move_uploaded_file($_FILES['project_file']['tmp_name'], $upload_dir . $file_name)) {
-        die("File upload failed. Please try again.");
+        header("Location: view_project.php?id={$project_id}&error=" . urlencode("File upload failed. Please try again."));
+        exit();
     }
 }
 

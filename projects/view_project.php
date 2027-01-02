@@ -95,6 +95,9 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
 
 <main class="container">
 
+    <?php if (!empty($_GET['error'])): ?>
+        <div class="gh-alert gh-alert-err"><?php echo htmlspecialchars($_GET['error']); ?></div>
+    <?php endif; ?>
     <?php echo mentra_github_flash(); ?>
     <?php echo mentra_weekly_log_flash(); ?>
     <?php echo mentra_meeting_flash(); ?>
@@ -117,7 +120,7 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
     <div class="revision-banner">
         <h2><?php echo $project['status'] === 'Rejected' ? '❌ Project Rejected — Revise & Resubmit' : '⚠ Revision Required'; ?></h2>
         <p>Your supervisor has requested changes (see feedback below). Edit anything needed — title, category, description, GitHub link, or upload a new file — then resubmit. Your supervisor will review the new version.</p>
-        <form action="submit_revision.php" method="POST" enctype="multipart/form-data">
+        <form action="submit_revision.php" method="POST" enctype="multipart/form-data" onsubmit="return mentraFileSizeOK('project_file');">
             <input type="hidden" name="project_id" value="<?php echo $project['id']; ?>">
 
             <label for="rev-title">Project Title</label>
@@ -271,5 +274,15 @@ if (!in_array($gh_range, [30, 90], true)) $gh_range = 30;
     </div>
 
 </main>
+<script>
+function mentraFileSizeOK(inputName) {
+    var inp = document.querySelector('input[name="' + inputName + '"]');
+    if (inp && inp.files && inp.files.length > 0 && inp.files[0].size > 10 * 1024 * 1024) {
+        alert('File is too large. Maximum file size is 10 MB. Please choose a smaller file.');
+        return false;
+    }
+    return true;
+}
+</script>
 </body>
 </html>

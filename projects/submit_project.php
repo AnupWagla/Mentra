@@ -148,8 +148,13 @@ fileDropArea.addEventListener('drop', (e) => {
     }
 });
 
-// Submit loading state
-document.getElementById('projectForm').addEventListener('submit', () => {
+// Submit loading state (with instant >10 MB stop)
+document.getElementById('projectForm').addEventListener('submit', (e) => {
+    if (fileInput.files.length > 0 && fileInput.files[0].size > 10 * 1024 * 1024) {
+        e.preventDefault();
+        alert('File is too large. Maximum file size is 10 MB. Please choose a smaller file.');
+        return;
+    }
     const btn = document.getElementById('submitBtn');
     btn.disabled = true;
     btn.querySelector('.btn-text').textContent = 'Submitting...';

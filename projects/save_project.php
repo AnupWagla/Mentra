@@ -9,6 +9,11 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     exit();
 }
 
+if (empty($_POST) && empty($_FILES) && (int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
+    header("Location: submit_project.php?error=" . urlencode("File is too large. Maximum size is 10 MB."));
+    exit();
+}
+
 $student_id  = $_SESSION["user_id"];
 $title       = trim($_POST["title"]       ?? "");
 $category    = trim($_POST["category"]    ?? "");
@@ -30,6 +35,17 @@ if (!filter_var($git_link, FILTER_VALIDATE_URL) || github_parse_repo($git_link) 
 }
 
 $file_name = null;
+if (isset($_FILES['project_file']) && $_FILES['project_file']['error'] !== UPLOAD_ERR_NO_FILE) {
+    $up_error = $_FILES['project_file']['error'];
+    if ($up_error === UPLOAD_ERR_INI_SIZE || $up_error === UPLOAD_ERR_FORM_SIZE || $up_error === UPLOAD_ERR_PARTIAL) {
+        header("Location: submit_project.php?error=" . urlencode("File is too large. Maximum size is 10 MB."));
+        exit();
+    }
+    if ($up_error !== UPLOAD_ERR_OK) {
+        header("Location: submit_project.php?error=" . urlencode("File upload failed. Please try again."));
+        exit();
+    }
+}
 if (isset($_FILES['project_file']) && $_FILES['project_file']['error'] === UPLOAD_ERR_OK) {
     $upload_dir  = __DIR__ . "/../uploads/projects/";
     $original    = basename($_FILES['project_file']['name']);
