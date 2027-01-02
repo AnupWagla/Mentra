@@ -22,7 +22,7 @@
     <h2 class="login-title">Welcome Back</h2>
 
     <?php if (isset($_GET['error'])): ?>
-        <p style="color:red;text-align:center;margin-bottom:12px;">Wrong email or password.</p>
+        <p style="color:red;text-align:center;margin-bottom:12px;"><?php echo ($_GET['error'] === 'empty') ? 'Please enter both email and password.' : 'Wrong email or password.'; ?></p>
     <?php endif; ?>
 
     <form action="login_process.php" method="POST">
@@ -40,6 +40,7 @@
                 class="form-control"
                 placeholder="Your@email.com"
                 required
+                value="<?php echo htmlspecialchars($_GET['email'] ?? ''); ?>"
             >
 
         </div>

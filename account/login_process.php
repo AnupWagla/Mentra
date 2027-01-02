@@ -12,7 +12,8 @@ $email = trim($_POST["email"] ?? '');
 $password = $_POST["password"] ?? '';
 
 if ($email === '' || $password === '') {
-    exit("Please enter both email and password.");
+    header("Location: login.php?error=empty&email=" . urlencode($email));
+    exit();
 }
 
 $sql = "SELECT * FROM users WHERE email = ?";
@@ -63,11 +64,13 @@ exit();
         exit();
 
     } else {
-        echo "Wrong password.";
+        header("Location: login.php?error=1&email=" . urlencode($email));
+        exit();
     }
 
 } else {
-    echo "User not found.";
+    header("Location: login.php?error=1&email=" . urlencode($email));
+    exit();
 }
 
 mysqli_stmt_close($stmt);
