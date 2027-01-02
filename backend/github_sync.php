@@ -46,11 +46,30 @@ function github_parse_repo($url)
     return ['owner' => $owner, 'repo' => $repo];
 }
 
+function github_token()
+{
+    $cfg = $GLOBALS['cfg'] ?? [];
+    $token = trim((string)($cfg['github_token'] ?? ''));
+    if ($token === '') {
+        $token = trim((string)(getenv('MENTRA_GITHUB_TOKEN') ?: getenv('GITHUB_TOKEN') ?: ''));
+    }
+    return $token;
+}
+
 function github_fetch_json($url, &$error = null, &$status = null)
 {
     $error  = null;
     $status = 0;
     $body   = false;
+
+    $headers = [
+        'User-Agent: Mentra-Student-Tracker/1.0',
+        'Accept: application/vnd.github+json',
+    ];
+    $token = github_token();
+    if ($token !== '') {
+        $headers[] = 'Authorization: Bearer ' . $token;
+    }
 
     if (function_exists('curl_init')) {
         $ch = curl_init($url);
@@ -58,10 +77,7 @@ function github_fetch_json($url, &$error = null, &$status = null)
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_TIMEOUT        => 12,
             CURLOPT_FOLLOWLOCATION => true,
-            CURLOPT_HTTPHEADER     => [
-                'User-Agent: Mentra-Student-Tracker/1.0',
-                'Accept: application/vnd.github+json',
-            ],
+            CURLOPT_HTTPHEADER     => $headers,
         ]);
         $body = curl_exec($ch);
         if ($body === false) {
@@ -74,7 +90,7 @@ function github_fetch_json($url, &$error = null, &$status = null)
             'method'        => 'GET',
             'timeout'       => 12,
             'ignore_errors' => true,
-            'header'        => "User-Agent: Mentra-Student-Tracker/1.0\r\nAccept: application/vnd.github+json\r\n",
+            'header'        => implode("\r\n", $headers) . "\r\n",
         ]]);
         $body = @file_get_contents($url, false, $ctx);
         $headers = function_exists('http_get_last_response_headers')
@@ -189,8 +205,11 @@ function github_sync_project($conn, array $project, $fetcher = null)
             if ($status === 404) {
                 return ['ok' => false, 'message' => 'GitHub repo not found — the link may be wrong or the repo is private (only public repos can be tracked).'];
             }
-            if ($status === 403) {
-                return ['ok' => false, 'message' => 'GitHub rate limit reached. Please try again in a while.'];
+            if ($status === 403 || $status === 429) {
+                $hint = github_token() === ''
+                    ? ' Add a GitHub token as "github_token" in config.local.php to avoid the shared-IP limit.'
+                    : '';
+                return ['ok' => false, 'message' => 'GitHub rate limit reached. Please try again in a while.' . $hint];
             }
             return ['ok' => false, 'message' => 'Could not reach GitHub' . ($err ? " ($err)" : '') . '. Check your internet connection and try again.'];
         }
